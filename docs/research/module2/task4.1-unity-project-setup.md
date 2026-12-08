@@ -192,7 +192,7 @@ These quick, non-destructive experiments require **no permanent edits** (remembe
 1. **Inspecting Play Mode vs. Edit Mode State Persistence:**
    - *Action:* Enter **Play Mode** in Unity, select `TestCube` in **Hierarchy**, change `Transform → Position Y` to `1.5` in the **Inspector**, then exit **Play Mode**.
    - *Expected Result:* While playing, the cube moves upward in **Game View**; the moment you exit Play Mode, `Position Y` snaps back to `0`.
-   - *Why:* Unity serializes scene changes only in Edit Mode; Play Mode operates on an in-memory runtime copy of the scene so testing never corrupts your saved asset state.
+   - *Why:* Unity serializes scene hierarchy changes only in Edit Mode; Play Mode operates on an in-memory runtime copy of scene objects (though direct edits to persistent disk assets such as `.mat` Materials or `ScriptableObject` assets can still persist after exiting Play Mode).
 2. **Observing PBR Metallic vs. Smoothness Response (Temporarily):**
    - *Action:* Select `Assets/Materials/TestMaterial` in **Project**, watch `TestCube` in **Scene View** while dragging **Metallic** from `0` to `1` and **Smoothness** from `0.5` to `0.95`, then reset them back to `0` and `0.5` (note: Material asset changes persist even in Play Mode—always restore or discard!).
    - *Expected Result:* Increasing `Metallic` shifts highlights from white dielectric specular to blue-tinted metallic reflection and darkens diffuse scattering; increasing `Smoothness` sharpens the directional light highlight.
