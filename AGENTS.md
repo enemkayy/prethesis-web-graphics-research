@@ -209,3 +209,49 @@ After completing each development task, provide a summary using the following st
 - Provide 3–5 short conceptual questions based on the implemented code.
 - Include a separate answer key so the student can self-check after attempting the questions.
 - Note the essential concepts to understand before proceeding to the next task.
+
+## 6. Unity Development Guidelines
+
+These guidelines apply to both **Module 2 (Graphical Applications)** and **Module 3 (Web Games)** and supplement the general rules in Sections 3–5.
+
+### 6.1. Environment and Project Setup
+
+- **Verify Environment First:** Before choosing a Unity version, rendering pipeline (Built-in, URP, etc.), project template, or input system (Legacy Input Manager vs. Input System package), verify the student's installed Unity Hub/Editor version, Web Build Support module availability, OS/hardware constraints, and script editor setup.
+- **No Unapproved Changes:** Do not perform unapproved Unity upgrades, package installations, rendering pipeline changes, or architectural modifications. Explain trade-offs and confirm with the user before changing project configuration.
+- **Project & Build Paths:** Keep Unity source projects separated from exported Web builds:
+  - Unity source projects: `unity-projects/module2-viewer/` (Module 2) and `unity-projects/module3-game/` (Module 3).
+  - Exported Web builds: `modules/module2-graphical-application/` (Module 2) and `modules/module3-webgame/` (Module 3).
+- **Asset Licensing & Attribution:** Verify license terms (e.g., CC0, CC-BY, MIT) before importing any external 3D model, texture, or material, and document source attribution and license details in the module's research notes. Do not depend on unverified external assets.
+
+### 6.2. AI Agent and User Responsibilities
+
+- **AI Agent Responsibilities:** Author and comment C# scripts, design scene hierarchies and component wiring, write clear beginner-friendly Unity Editor procedures, review project/build settings, and maintain research documentation under `docs/research/module2/` or `docs/research/module3/`.
+- **User Responsibilities (Manual Editor Operations):** Create and open Unity projects via Unity Hub, import approved assets or packages, create/edit visual scene layouts and UI in the Unity Editor, assign Inspector values and serialized references, run Play Mode checks, trigger Web Builds, and report Unity Console logs or visual observations.
+- **Beginner-Friendly Instructions:** Provide step-by-step Unity Editor instructions naming exact menu paths, Editor windows (`Hierarchy`, `Inspector`, `Project`, `Console`, `Build Settings`/`Build Profiles`), GameObject names, components, property values, and `[SerializeField]` reference bindings.
+- **Editor Automation:** Unity Editor scripts, supported command-line operations, and approved automation techniques may be used to reduce repetitive manual setup. Before running automation, the agent must explain what it creates or modifies, provide clear execution and inspection instructions, preserve existing serialized references, and obtain user approval before significant changes. The student should perform essential beginner-level Unity operations manually at least once to understand the underlying concepts; automation should support learning rather than replace it.
+- **Unity Educational Focus:** When relevant to the current task, explain Unity-specific concepts concisely—such as MonoBehaviour lifecycle methods (`Awake`, `Start`, `Update`, `LateUpdate`, `FixedUpdate`), coordinate conventions, orbit/first-person camera mathematics, `Transform` operations, PBR materials, lighting/rendering, and physics/raycasting—following Section 3.4 and Section 4.5.
+
+### 6.3. Scene and Component Management
+
+- **Safe Asset Modification:** Prefer guiding the user through the Unity Editor for creating or editing scenes (`.unity`), prefabs (`.prefab`), materials (`.mat`), and project settings (`ProjectSettings/*.asset`). Avoid blind manual edits to Unity YAML files, which can corrupt serialized data or break GUID/fileID links.
+- **Metadata Integrity (`.meta`):** Never move, rename, or delete Unity assets outside the Unity Editor without moving or updating their paired `.meta` files, as changing GUIDs breaks references across scenes and prefabs.
+- **Deterministic Wiring:** Explicitly state the target GameObject hierarchy, attached scripts/components, required tags or layers, Inspector defaults, and serialized object references so setup is repeatable and easy to troubleshoot.
+
+### 6.4. Unity Source Control
+
+- **Tracked Source Files:** Commit essential Unity project files under `unity-projects/<project>/`, specifically `Assets/` (with all `.meta` files), `Packages/` (`manifest.json`, `packages-lock.json`), and `ProjectSettings/`.
+- **Excluded Caches & IDE Artifacts:** Keep Unity-generated caches and IDE files (`Library/`, `Temp/`, `Obj/`, `Logs/`, `UserSettings/`, `.vs/`, `*.csproj`, `*.sln`, etc.) ignored via `.gitignore`.
+- **Preserve Exported `Build/` Directories:** Do not globally ignore `Build/` or `Builds/` in `.gitignore`, because exported Unity Web builds under `modules/module2-graphical-application/` and `modules/module3-webgame/` contain a `Build/` folder required for static hosting.
+
+### 6.5. Testing and Verification
+
+- **Three-Stage Verification (Task-Dependent):** Verification scope depends on the current task—(1) clean C# compilation with zero Unity Console errors, (2) expected interactive behavior in Unity Editor Play Mode, and (3) browser behavior of the exported Web build both standalone and inside the Web Portal iframe. A full Unity Web build is **not** required after every individual C# implementation task; reserve browser/Web-build verification for export, integration, and browser-testing tasks unless explicitly requested.
+- **Honest Verification Reporting:** Never claim that Unity compilation, Play Mode tests, or Web builds succeeded unless actually executed and observed (or confirmed via user test output).
+- **Task Completion Gate:** Do not mark a `TASKS.md` item as completed (`[x]`) if required manual Unity Editor or browser verification remains pending; keep it `[/]` and list the remaining verification steps.
+- **Research Documentation:** Record Unity environment versions, setup decisions, observed test results, browser/device compatibility, asset attributions, and limitations under `docs/research/module2/` or `docs/research/module3/`.
+
+### 6.6. Web Build and Integration
+
+- **Preserved Entry Points & Routes:** Export self-contained Web builds into `modules/module2-graphical-application/` (`#/module2`) and `modules/module3-webgame/` (`#/module3`), preserving each module's `index.html` entry point and relative paths (`./`, `../`) for GitHub Pages subpath compatibility.
+- **Deployment Checks Required:** Explicitly verify build size, compression settings (e.g., Brotli/Gzip vs. uncompressed or decompression fallback), static hosting headers, and repository deployment file boundaries during the Web Build task rather than assuming defaults work on GitHub Pages.
+- **Iframe Lifecycle Caveat:** Iframe embedding isolates DOM, CSS, and JavaScript globals from the portal shell, but does not guarantee independent browser process memory or automatic GPU/WebAssembly resource cleanup when switching routes; test loading, reloading, and route transitions in the portal.

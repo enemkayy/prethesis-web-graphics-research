@@ -6,15 +6,17 @@
 [Oo]bj/
 [Ll]ogs/
 [Uu]ser[Ss]ettings/
+[Mm]emory[Cc]aptures/
 .vs/
 *.csproj
 *.unityproj
+*.sln
 *.suo
 *.user
 
 # Note:
-# Unity-generated .csproj files are normally excluded.
-# Keep Unity source files and exported Web builds.
+# Unity-generated .csproj and .sln files are normally excluded.
+# Keep Unity source files (Assets, .meta, Packages, ProjectSettings) and exported Web builds.
 # Do not globally ignore Build/ or Builds/.
 
 # ==========================================

@@ -23,14 +23,14 @@ All four prototypes are accessible through a common Web Portal while maintaining
 
 ## 3. Technology Stack
 
-| Component                         | Technologies                       | Directory                          |
-| --------------------------------- | ---------------------------------- | ---------------------------------- |
-| Web Portal                        | HTML5, CSS3, Vanilla JavaScript    | `/` (`index.html`, `css/`, `js/`)  |
-| Module 1 – WebGL Graphics         | JavaScript, WebGL 2.0, GLSL ES 3.0 | `modules/module1-webgl/`           |
-| Module 2 – Graphical Applications | Unity, C#, Unity Web build         | `modules/module2-graphical-application/` |
-| Module 3 – Web Games              | Unity, C#, Unity Web build         | `modules/module3-webgame/`         |
-| Module 4 – AR/VR                  | Google `<model-viewer>`, WebXR     | `modules/module4-webar/`           |
-| Deployment                        | GitHub Pages (static hosting)      | Repository Root                    |
+| Component                         | Technologies                       | Web / Build Directory                    | Unity Source Project            |
+| --------------------------------- | ---------------------------------- | ---------------------------------------- | ------------------------------- |
+| Web Portal                        | HTML5, CSS3, Vanilla JavaScript    | `/` (`index.html`, `css/`, `js/`)        | —                               |
+| Module 1 – WebGL Graphics         | JavaScript, WebGL 2.0, GLSL ES 3.0 | `modules/module1-webgl/`                 | —                               |
+| Module 2 – Graphical Applications | Unity, C#, Unity Web build         | `modules/module2-graphical-application/` | `unity-projects/module2-viewer/` |
+| Module 3 – Web Games              | Unity, C#, Unity Web build         | `modules/module3-webgame/`               | `unity-projects/module3-game/`  |
+| Module 4 – AR/VR                  | Google `<model-viewer>`, WebXR     | `modules/module4-webar/`                 | —                               |
+| Deployment                        | GitHub Pages (static hosting)      | Repository Root                          | —                               |
 
 ## 4. Project Structure
 
@@ -49,16 +49,21 @@ prethesis-web-graphics-research/
 │   └── models/
 ├── docs/
 │   ├── ARCHITECTURE.md
+│   ├── research/
+│   │   └── module1/
 │   └── specs/
 │       ├── module1-spec.md
 │       ├── module2-spec.md
 │       ├── module3-spec.md
 │       └── module4-spec.md
-└── modules/
-    ├── module1-webgl/
-    ├── module2-graphical-application/
-    ├── module3-webgame/
-    └── module4-webar/
+├── modules/
+│   ├── module1-webgl/
+│   ├── module2-graphical-application/
+│   ├── module3-webgame/
+│   └── module4-webar/
+└── unity-projects/                     # Planned Unity source projects (Phases 4–5)
+    ├── module2-viewer/                 # Module 2 source -> exports to modules/module2-graphical-application/
+    └── module3-game/                   # Module 3 source -> exports to modules/module3-webgame/
 ```
 
 For the complete architecture and module responsibilities, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -82,20 +87,20 @@ The portal can also be inspected directly through `index.html` for basic layout 
 
 ### Module Development
 
-Each module is maintained independently under the `modules/` directory.
+Each module's browser entry point is maintained independently under `modules/`. For Unity-based modules, editable source projects are kept separate from exported Web builds:
 
-- **Module 1:** Develop and test the native WebGL implementation.
-- **Module 2:** Develop the Unity project and export its Web build.
-- **Module 3:** Develop the Unity project and export its Web build.
-- **Module 4:** Develop the browser-based AR/VR prototype.
+- **Module 1:** Develop and test the native WebGL implementation in `modules/module1-webgl/`.
+- **Module 2:** Develop the Unity source project in `unity-projects/module2-viewer/` and export its Web build to `modules/module2-graphical-application/`.
+- **Module 3:** Develop the Unity source project in `unity-projects/module3-game/` and export its Web build to `modules/module3-webgame/`.
+- **Module 4:** Develop the browser-based AR/VR prototype in `modules/module4-webar/`.
 
-Refer to the corresponding module specification in `docs/specs/`.
+For Unity source projects, commit `Assets/` (including `.meta` files), `Packages/`, and `ProjectSettings/`, while excluding generated Unity caches and IDE artifacts via `.gitignore` (do not globally ignore `Build/` directories). Refer to `AGENTS.md` Section 6 and the corresponding module specification in `docs/specs/`.
 
 ## 6. Deployment
 
 The platform is hosted statically using GitHub Pages.
 
-The repository's root `index.html` serves as the main entry point. All required static resources, local fonts, and exported module builds must be included in the deployment using relative paths.
+The repository's root `index.html` serves as the main entry point. All required static resources, local fonts, and exported module builds must be included in the deployment using relative paths. For Unity modules, build size, compression settings, static hosting headers, and deployment file boundaries must be verified during the Web Build tasks rather than assumed resolved in advance.
 
 See [GitHub Pages documentation](https://docs.github.com/en/pages) for deployment configuration.
 

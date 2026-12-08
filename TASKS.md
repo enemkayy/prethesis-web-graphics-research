@@ -49,14 +49,14 @@
 
 ## Phase 4 – Module 2: Graphical Applications
 
-- [ ] Set up the Unity project.
-- [ ] Create a basic 3D scene and object.
-- [ ] Implement orbit camera controls.
-- [ ] Implement bounded zoom functionality.
-- [ ] Configure PBR materials and basic object customization.
-- [ ] Export the project as a Unity Web build.
-- [ ] Integrate the build into the Web Portal.
-- [ ] Test rendering and interaction behavior in the browser.
+- [ ] Verify the Unity environment and set up the Unity project (`unity-projects/module2-viewer/`).
+- [ ] Create a basic 3D inspection scene with lighting and a desktop PC case reference object.
+- [ ] Implement orbit camera controls (360-degree horizontal and bounded vertical rotation).
+- [ ] Implement bounded mouse-wheel zoom functionality.
+- [ ] Configure PBR materials and basic color customization controls.
+- [ ] Export the project as a Unity Web build into `modules/module2-graphical-application/` and verify build size, compression, and hosting requirements.
+- [ ] Integrate the exported build into the Web Portal (`#/module2`) using relative paths.
+- [ ] Test rendering, interaction, and iframe behavior in the browser.
 
 ## Phase 5 – Module 3: Web Games
 
