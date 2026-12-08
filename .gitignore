@@ -11,11 +11,13 @@
 *.csproj
 *.unityproj
 *.sln
+*.slnx
 *.suo
 *.user
 
 # Note:
-# Unity-generated .csproj and .sln files are normally excluded.
+# Unity-generated .csproj, .sln, and .slnx files are normally excluded.
+# Keep .vsconfig trackable to document the required Visual Studio workload.
 # Keep Unity source files (Assets, .meta, Packages, ProjectSettings) and exported Web builds.
 # Do not globally ignore Build/ or Builds/.
 
