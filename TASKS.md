@@ -51,7 +51,7 @@
 
 - [x] Verify the Unity environment and set up the Unity project (`unity-projects/module2-viewer/`).
 - [x] Create a basic 3D inspection scene with lighting and a desktop PC case reference object.
-- [ ] Implement orbit camera controls (360-degree horizontal and bounded vertical rotation).
+- [x] Implement orbit camera controls (360-degree horizontal and bounded vertical rotation).
 - [ ] Implement bounded mouse-wheel zoom functionality.
 - [ ] Configure PBR materials and basic color customization controls.
 - [ ] Export the project as a Unity Web build into `modules/module2-graphical-application/` and verify build size, compression, and hosting requirements.
