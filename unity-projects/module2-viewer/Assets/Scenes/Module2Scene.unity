@@ -955,6 +955,13 @@ MonoBehaviour:
   cameraFloorClearance: 0.05
   enableSmoothing: 1
   smoothingSpeed: 12
+  productRoot: {fileID: 209943462}
+  enableZoom: 1
+  zoomSensitivity: 0.12
+  minRadius: 0.45
+  maxRadius: 2.5
+  zoomSafetyMargin: 0.08
+  zoomSmoothingSpeed: 12
 --- !u!1 &1758361943
 GameObject:
   m_ObjectHideFlags: 0
