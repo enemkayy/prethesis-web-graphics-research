@@ -1,5 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Prethesis.Module2.CameraControls
 {
@@ -113,6 +116,12 @@ namespace Prethesis.Module2.CameraControls
         private bool isInitialized;
         private bool isDragging;
         private bool ignoreNextDragDelta;
+        private bool isPointerPressedOnUI;
+
+        // Reusable UI raycast buffers to reduce avoidable per-frame allocations during UI hit-testing.
+        private PointerEventData uiPointerEventData;
+        private EventSystem cachedEventSystem;
+        private readonly List<RaycastResult> uiRaycastResults = new List<RaycastResult>(8);
 
         // Guard flags so configuration errors/warnings are logged once instead of spamming every frame.
         private bool hasLoggedMissingTargetError;
@@ -185,10 +194,14 @@ namespace Prethesis.Module2.CameraControls
                 return;
             }
 
+            // Perform a live current-pointer UI raycast instead of relying on IsPointerOverGameObject(),
+            // which can lag by a frame depending on EventSystem / New Input System update ordering.
+            bool pointerOverBlockingUI = IsPointerOverBlockingUI(mouse.position.ReadValue());
+
             // Process orbit dragging and scroll zooming independently so early returns in
-            // drag-state handling never suppress mouse-wheel zoom.
-            ProcessOrbitDragInput(mouse);
-            ProcessZoomScrollInput(mouse);
+            // drag-state handling never suppress mouse-wheel zoom outside the customization panel.
+            ProcessOrbitDragInput(mouse, pointerOverBlockingUI);
+            ProcessZoomScrollInput(mouse, pointerOverBlockingUI);
         }
 
         /// <summary>
@@ -294,27 +307,57 @@ namespace Prethesis.Module2.CameraControls
 
         /// <summary>
         /// Handles left-mouse-button drag input to update <see cref="targetYawDegrees"/>
-        /// and <see cref="targetPitchDegrees"/>. Isolated from scroll handling so button state
-        /// checks never block mouse-wheel zoom.
+        /// and <see cref="targetPitchDegrees"/>, isolating camera drags from blocking uGUI elements.
         /// </summary>
         /// <param name="mouse">Active New Input System mouse device.</param>
-        private void ProcessOrbitDragInput(Mouse mouse)
+        /// <param name="pointerOverBlockingUI">True when the pointer is currently over a raycast-blocking UI element.</param>
+        private void ProcessOrbitDragInput(Mouse mouse, bool pointerOverBlockingUI)
         {
-            // Begin a fresh drag only on an explicit left-button press inside the focused viewport.
-            // Ignore the delta on the press frame itself so cursor motion immediately preceding
-            // the click cannot cause an unexpected initial jump.
+            // Begin a fresh drag only on an explicit left-button press OUTSIDE blocking UI.
+            // A press starting on UI marks isPointerPressedOnUI so dragging off the panel while
+            // holding the button never turns into an orbit drag.
             if (mouse.leftButton.wasPressedThisFrame)
             {
+                if (pointerOverBlockingUI)
+                {
+                    CancelActiveDrag(snapTargetsToCurrent: true);
+                    isPointerPressedOnUI = true;
+                    return;
+                }
+
+                isPointerPressedOnUI = false;
                 isDragging = true;
                 ignoreNextDragDelta = true;
                 return;
             }
 
-            // End dragging immediately when the button is released or no longer held.
+            // End dragging and clear UI-press latch immediately when the button is released.
+            // If an active orbit drag finishes while over blocking UI, halt pending smoothing
+            // so releasing over the panel does not leave unintended camera drift.
             if (mouse.leftButton.wasReleasedThisFrame || !mouse.leftButton.isPressed)
             {
+                if (isDragging && pointerOverBlockingUI)
+                {
+                    SnapSmoothingTargetsToCurrent();
+                }
+
                 isDragging = false;
                 ignoreNextDragDelta = false;
+                isPointerPressedOnUI = false;
+                return;
+            }
+
+            // Do not start or continue orbiting if the current button hold began on UI.
+            if (isPointerPressedOnUI)
+            {
+                return;
+            }
+
+            // If an active orbit drag enters the customization panel, cancel it and halt pending
+            // smoothing immediately so a fresh valid left-button press outside UI is required.
+            if (isDragging && pointerOverBlockingUI)
+            {
+                CancelActiveDrag(snapTargetsToCurrent: true);
                 return;
             }
 
@@ -354,11 +397,12 @@ namespace Prethesis.Module2.CameraControls
 
         /// <summary>
         /// Handles vertical mouse-wheel scroll input to update <see cref="targetOrbitRadius"/>
-        /// using multiplicative (exponential) scaling so perceived zoom speed stays proportional
-        /// whether the camera is close to or far from the PC case.
+        /// using multiplicative (exponential) scaling, ignored whenever the pointer is over
+        /// blocking UI or a UI click/hold is active.
         /// </summary>
         /// <param name="mouse">Active New Input System mouse device.</param>
-        private void ProcessZoomScrollInput(Mouse mouse)
+        /// <param name="pointerOverBlockingUI">True when the pointer is currently over a raycast-blocking UI element.</param>
+        private void ProcessZoomScrollInput(Mouse mouse, bool pointerOverBlockingUI)
         {
             if (!enableZoom || !isZoomConfigurationValid)
             {
@@ -371,6 +415,16 @@ namespace Prethesis.Module2.CameraControls
             float normalizedScroll = NormalizeScrollDelta(rawScrollY);
             if (Mathf.Approximately(normalizedScroll, 0f))
             {
+                return;
+            }
+
+            // An actual scroll event over blocking UI (or while holding a UI click) suppresses
+            // zoom and halts any pending orbit/zoom smoothing from prior viewport interaction.
+            // Merely hovering over the panel without clicking or scrolling does not interrupt
+            // normal camera settling.
+            if (pointerOverBlockingUI || isPointerPressedOnUI)
+            {
+                SnapSmoothingTargetsToCurrent();
                 return;
             }
 
@@ -804,17 +858,64 @@ namespace Prethesis.Module2.CameraControls
         }
 
         /// <summary>
+        /// Performs a live UI raycast at <paramref name="screenPosition"/> via <see cref="EventSystem.RaycastAll"/>
+        /// using pre-allocated buffers. Returns true only when a <see cref="GraphicRaycaster"/> hits a
+        /// raycast-enabled UI element; returns false gracefully when no <see cref="EventSystem"/> exists.
+        /// </summary>
+        private bool IsPointerOverBlockingUI(Vector2 screenPosition)
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null)
+            {
+                return false;
+            }
+
+            if (uiPointerEventData == null || cachedEventSystem != eventSystem)
+            {
+                uiPointerEventData = new PointerEventData(eventSystem);
+                cachedEventSystem = eventSystem;
+            }
+
+            uiPointerEventData.position = screenPosition;
+            uiRaycastResults.Clear();
+            eventSystem.RaycastAll(uiPointerEventData, uiRaycastResults);
+
+            for (int i = 0; i < uiRaycastResults.Count; i++)
+            {
+                if (uiRaycastResults[i].module is GraphicRaycaster)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Stops any in-progress mouse drag and optionally snaps both orbit angle targets and
         /// the zoom radius target to their current applied values so pending smoothing halts
-        /// cleanly on focus loss or component disable.
+        /// cleanly on focus loss, UI interception, or component disable.
         /// </summary>
         /// <param name="snapTargetsToCurrent">When true, halts pending orbit and zoom smoothing immediately.</param>
         private void CancelActiveDrag(bool snapTargetsToCurrent)
         {
             isDragging = false;
             ignoreNextDragDelta = false;
+            isPointerPressedOnUI = false;
 
-            if (snapTargetsToCurrent && isInitialized)
+            if (snapTargetsToCurrent)
+            {
+                SnapSmoothingTargetsToCurrent();
+            }
+        }
+
+        /// <summary>
+        /// Snaps desired orbit angles and zoom radius to their current applied values without
+        /// altering <see cref="isPointerPressedOnUI"/>, halting pending smoothing immediately.
+        /// </summary>
+        private void SnapSmoothingTargetsToCurrent()
+        {
+            if (isInitialized)
             {
                 targetYawDegrees = currentYawDegrees;
                 targetPitchDegrees = currentPitchDegrees;
