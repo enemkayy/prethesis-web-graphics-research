@@ -1,167 +1,150 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en-us">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Module 02: Graphical Applications - Prototype Placeholder</title>
-    <link rel="stylesheet" href="../../css/fonts.css" />
-    <style>
-      :root {
-        --bg-canvas: #0d1626;
-        --bg-surface: #111c30;
-        --bg-tag: #16223a;
-        --border-subtle: #1c2a42;
-        --border-default: #263856;
-        --text-primary: #e6edf7;
-        --text-secondary: #a9b6cb;
-        --text-muted: #7d8ba3;
-        --module-accent: #38c6d9;
-        --module-accent-bg: rgba(56, 198, 217, 0.14);
-        --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-        color-scheme: dark;
-      }
-
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      html,
-      body {
-        min-height: 100dvh;
-        background-color: var(--bg-canvas);
-        color: var(--text-primary);
-        font-family: var(--font-sans);
-        font-size: 16px;
-        line-height: 1.6;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      body {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px;
-      }
-
-      .placeholder-card {
-        width: 100%;
-        max-width: 640px;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-default);
-        border-radius: 12px;
-        padding: 32px;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-
-      .placeholder-meta {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 12px;
-      }
-
-      .module-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 8px 10px;
-        border-radius: 6px;
-        background-color: var(--module-accent-bg);
-        color: var(--module-accent);
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        font-weight: 500;
-        line-height: 1.4;
-        letter-spacing: 0.01em;
-      }
-
-      .status-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 12px;
-        border-radius: 999px;
-        background-color: var(--bg-tag);
-        border: 1px solid var(--border-default);
-        color: var(--text-primary);
-        font-size: 0.75rem;
-        font-weight: 500;
-        line-height: 1.4;
-        letter-spacing: 0.02em;
-      }
-
-      .status-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 999px;
-        background-color: var(--module-accent);
-      }
-
-      h1 {
-        font-size: 1.5rem;
-        font-weight: 600;
-        line-height: 1.25;
-        letter-spacing: -0.01em;
-        color: var(--text-primary);
-      }
-
-      p {
-        font-size: 1rem;
-        color: var(--text-secondary);
-        max-width: 60ch;
-      }
-
-      .tech-specs {
-        margin-top: 8px;
-        padding-top: 16px;
-        border-top: 1px solid var(--border-subtle);
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        list-style: none;
-      }
-
-      .tech-tag {
-        padding: 8px 10px;
-        border-radius: 6px;
-        background-color: var(--bg-tag);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-secondary);
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        font-weight: 500;
-        line-height: 1.4;
-      }
-    </style>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Unity Web Player | module2-viewer</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
   </head>
   <body>
-    <main class="placeholder-card" aria-labelledby="module-heading">
-      <div class="placeholder-meta">
-        <span class="module-badge">Module 02</span>
-        <span class="status-label">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>Prototype placeholder</span>
-        </span>
+    <div id="unity-container" class="unity-desktop">
+      <div id="unity-fullscreen-container">
+        <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+        <div id="unity-loading-container">
+          <div id="unity-loading-bar">
+            <div id="unity-logo"></div>
+            <div id="unity-progress-bar-empty">
+              <div id="unity-progress-bar-full"></div>
+            </div>
+          </div>
+        </div>
       </div>
-      <h1 id="module-heading">Graphical Applications</h1>
-      <p>
-        This standalone module document is reserved for the Unity 3D
-        visualization and object configurator prototype. It will explore
-        360-degree orbit camera rotation, bounded zoom controls, Physically
-        Based Rendering (PBR) materials, and interactive appearance
-        customization exported as a Unity Web build.
-      </p>
-      <ul class="tech-specs" aria-label="Planned technologies">
-        <li class="tech-tag">Unity</li>
-        <li class="tech-tag">C#</li>
-        <li class="tech-tag">Unity Web build</li>
-      </ul>
-    </main>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">module2-viewer</div>
+      </div>
+    </div>
+    <script>
+      let canvas = document.querySelector("#unity-canvas");
+      let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+
+      // Shows a temporary message banner/ribbon for a few seconds, or
+      // a permanent error message on top of the canvas if type=='error'.
+      // If type=='warning', a yellow highlight color is used.
+      // Modify or remove this function to customize the visually presented
+      // way that non-critical warnings and error messages are presented to the
+      // user.
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/experiment-render-scale-1-msaa-2x.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/experiment-render-scale-1-msaa-2x.data.unityweb",
+        frameworkUrl: buildUrl + "/experiment-render-scale-1-msaa-2x.framework.js.unityweb",
+        codeUrl: buildUrl + "/experiment-render-scale-1-msaa-2x.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+
+        // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
+        // you can pass fullscreenElementID: "my-unity-fullscreen-container-id", in this configuration field to
+        // explicitly point to the element tree root that is displayed in fullscreen mode.
+        fullscreenElementID: "unity-fullscreen-container",
+
+        companyName: "DefaultCompany",
+        productName: "module2-viewer",
+        productVersion: "0.1.0",
+        showBanner: unityShowBanner,
+        // errorHandler: function(err, url, line) {
+        //    alert("error " + err + " occurred at line " + line);
+        //    // Return 'true' if you handled this error and don't want Unity
+        //    // to process it further, 'false' otherwise.
+        //    return true;
+        // },
+      };
+
+      // By default, Unity keeps WebGL canvas render target size matched with
+      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+      // Set this to false if you want to decouple this synchronization from
+      // happening inside the engine, and you would instead like to size up
+      // the canvas DOM size and WebGL render target sizes yourself.
+      // config.matchWebGLToCanvasSize = false;
+
+      // If you would like all file writes inside Unity Application.persistentDataPath
+      // directory to automatically persist so that the contents are remembered when
+      // the user revisits the site the next time, uncomment the following line:
+      // config.autoSyncPersistentDataPath = true;
+      // This autosyncing is currently not the default behavior to avoid regressing
+      // existing user projects that might rely on the earlier manual
+      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
+      // expected to change.
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // Mobile device style: fill the whole browser client area with the game canvas:
+
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+
+        // To lower canvas resolution on mobile devices to gain some
+        // performance, uncomment the following line:
+        // config.devicePixelRatio = 1;
+
+
+      } else {
+        // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
+        fullscreenContainer.style.width = "960px";
+        fullscreenContainer.style.height = "600px";
+      }
+
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        const loadingContainer = document.querySelector("#unity-loading-container");
+        const progressBarFull = document.querySelector("#unity-progress-bar-full");
+
+        createUnityInstance(canvas, config, (progress) => {
+          if (progress < 1) {
+            loadingContainer.style.display = "block";
+            progressBarFull.style.width = 100 * progress + "%";
+          } else {
+            loadingContainer.style.display = "none";
+          }
+        }).then((unityInstance) => {
+                document.querySelector("#unity-fullscreen-button").onclick = () => {
+                  unityInstance.SetFullscreen(1);
+                };
+
+              }).catch((message) => {
+                alert(message);
+              });
+            };
+
+      document.body.appendChild(script);
+
+    </script>
   </body>
 </html>

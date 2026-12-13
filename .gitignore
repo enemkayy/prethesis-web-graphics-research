@@ -21,6 +21,10 @@
 # Keep Unity source files (Assets, .meta, Packages, ProjectSettings) and exported Web builds.
 # Do not globally ignore Build/ or Builds/.
 
+# Unity Web generated Burst build artifacts
+/unity-projects/module2-viewer/Data/Plugins/lib_burst_generated.cpp
+/unity-projects/module2-viewer/Data/Plugins/lib_burst_generated.wasm
+
 # ==========================================
 # OS metadata
 # ==========================================

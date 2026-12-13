@@ -54,7 +54,7 @@
 - [x] Implement orbit camera controls (360-degree horizontal and bounded vertical rotation).
 - [x] Implement bounded mouse-wheel zoom functionality.
 - [x] Configure PBR materials and basic color customization controls.
-- [ ] Export the project as a Unity Web build into `modules/module2-graphical-application/` and verify build size, compression, and hosting requirements.
+- [x] Export the project as a Unity Web build into `modules/module2-graphical-application/` and verify build size, compression, and hosting requirements.
 - [ ] Integrate the exported build into the Web Portal (`#/module2`) using relative paths.
 - [ ] Test rendering, interaction, and iframe behavior in the browser.
 

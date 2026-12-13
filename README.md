@@ -114,6 +114,7 @@ See [GitHub Pages documentation](https://docs.github.com/en/pages) for deploymen
 | `TASKS.md`             | Development checklist and project progress tracking.                  |
 | `docs/ARCHITECTURE.md` | Overall system architecture and module integration approach.          |
 | `docs/specs/`          | Technical specifications for individual modules.                      |
+| `docs/research/module2/asset-attribution.md` | Module 2 third-party 3D asset attribution (`CUSTOM GAMING PC (FBX file)` by `Yolala3D \| Y3D`, CC BY 4.0) and modification notices. |
 
 ## 8. Project Scope
 
