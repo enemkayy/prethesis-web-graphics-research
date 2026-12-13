@@ -22,14 +22,14 @@ The project has the following objectives:
 
 ### 1.3. Technology Stack
 
-| Component | Technologies | Physical Path |
-|---|---|---|
-| Web Portal | HTML5, CSS3, Vanilla JavaScript | `/` (`index.html`, `css/`, `js/`) |
-| Module 1 – WebGL Graphics | JavaScript, WebGL 2.0, GLSL ES 3.0 | `modules/module1-webgl/` |
-| Module 2 – Graphical Applications | Unity, C#, Unity Web build | `modules/module2-graphical-application/` |
-| Module 3 – Web Games | Unity, C#, Unity Web build | `modules/module3-webgame/` |
-| Module 4 – AR/VR | Google `<model-viewer>`, WebXR | `modules/module4-webar/` |
-| Deployment | GitHub Pages (static hosting) | Repository Root |
+| Component | Technologies | Web / Runtime Path | Unity Source Project |
+|---|---|---|---|
+| Web Portal | HTML5, CSS3, Vanilla JavaScript | `/` (`index.html`, `css/`, `js/`) | — |
+| Module 1 – WebGL Graphics | JavaScript, WebGL 2.0, GLSL ES 3.0 | `modules/module1-webgl/` | — |
+| Module 2 – Graphical Applications | Unity, C#, Unity Web build | `modules/module2-graphical-application/` | `unity-projects/module2-viewer/` |
+| Module 3 – Web Games | Unity, C#, Unity Web build | `modules/module3-webgame/` | `unity-projects/module3-game/` |
+| Module 4 – AR/VR | Google `<model-viewer>`, WebXR | `modules/module4-webar/` | — |
+| Deployment | GitHub Pages (static hosting) | Repository Root | — |
 
 The platform is designed as a client-side application and does not require a backend server or database.
 
@@ -87,7 +87,7 @@ The portal provides two main view types alongside lightweight static information
 
 2. **Module View (`#/module1` – `#/module4`):**
    - Embeds the selected independent module within the shared content area using an HTML `<iframe>`.
-   - Provides separate browsing contexts for each module, isolating DOM, CSS, and JavaScript execution while maintaining independent rendering lifecycles.
+   - Provides separate browsing contexts for each module, isolating DOM, CSS, and JavaScript global scopes at the document level (note that iframe isolation does **not** guarantee independent browser process memory or automatic GPU/WebAssembly resource cleanup).
    - Displays a contextual breadcrumb (e.g. `Overview / WebGL Graphics`) in the header allowing one-click return to the Overview Dashboard.
 
 3. **Static Informational Views (`#/docs`, `#/about`):**
@@ -101,7 +101,7 @@ The portal is developed using HTML5, CSS3, and Vanilla JavaScript to keep the im
 
 Each graphical application module is maintained within its own directory under the `modules/` folder. Detailed specifications for each module are documented in `docs/specs/`.
 
-The modules have separate implementations and technology stacks. They do not share rendering engines or application frameworks.
+The modules have separate implementations and runtime boundaries. While Modules 2 and 3 may use the same engine technology (Unity), they maintain completely independent Unity source projects (`unity-projects/module2-viewer/` and `unity-projects/module3-game/`) and separate exported runtime instances rather than sharing a single application or runtime state.
 
 The four modules are described below:
 
@@ -115,16 +115,18 @@ The four modules are described below:
 #### Module 2 – Graphical Applications
 
 - **Technologies:** Unity, C#, Unity Web build.
-- **Directory:** `modules/module2-graphical-application/`
+- **Unity Source Project:** `unity-projects/module2-viewer/`
+- **Exported Web Build Directory:** `modules/module2-graphical-application/`
 - **Specification:** `docs/specs/module2-spec.md`
-- **Focus:** Interactive 3D object visualization and customization using Unity, featuring 360-degree orbit camera controls, bounded zoom, PBR materials, and appearance property toggles.
+- **Focus:** Interactive 3D inspection and customization of a desktop PC case reference object using Unity, featuring 360-degree horizontal and bounded vertical orbit camera rotation, bounded mouse-wheel zoom, PBR materials, and basic color customization.
 
 #### Module 3 – Web Games
 
 - **Technologies:** Unity, C#, Unity Web build.
-- **Directory:** `modules/module3-webgame/`
+- **Unity Source Project:** `unity-projects/module3-game/`
+- **Exported Web Build Directory:** `modules/module3-webgame/`
 - **Specification:** `docs/specs/module3-spec.md`
-- **Focus:** Browser-based interactive game experiences developed with Unity, featuring a single-room 3D environment, WASD character movement, mouse-look camera controls, BoxCollider boundaries, and object interaction via `Physics.Raycast()`.
+- **Focus:** Browser-based interactive game experiences developed with Unity, featuring a single-room 3D workspace environment, WASD character movement, mouse-look camera controls, `BoxCollider` boundaries, and raycast-based object selection, movement, rotation, and placement via `Physics.Raycast()` (top-down camera mode optional).
 
 #### Module 4 – AR/VR
 
@@ -132,7 +134,7 @@ The four modules are described below:
 - **Directory:** `modules/module4-webar/`
 - **Specification:** `docs/specs/module4-spec.md`
 - **Naming Rule:** The physical directory path is `modules/module4-webar/`, but all user-facing labels, navigation items, breadcrumbs, and module cards must display **Module 4: AR/VR**.
-- **Focus:** Browser-based 3D model visualization using Google `<model-viewer>`, 1:1 scale AR spatial placement on compatible mobile devices (ARCore/ARKit), and an investigation into WebXR VR feasibility and compatibility limitations.
+- **Focus:** Core browser-based 3D model visualization and 1:1 scale WebAR spatial placement on compatible mobile devices (ARCore/ARKit) using Google `<model-viewer>`, alongside a required WebXR VR feasibility investigation (with an optional experimental immersive VR demonstration depending on hardware, browser support, time, and feasibility).
 
 ---
 
@@ -145,7 +147,8 @@ The four graphical application modules are integrated into the common Web Portal
 The portal and individual modules remain loosely coupled:
 - Modules execute within their own document contexts via HTML `<iframe>` elements.
 - No styles or global JavaScript variables leak between modules or into the host portal shell.
-- Modules can be developed, debugged, and tested standalone by opening their respective `index.html` files directly.
+- Modules can be developed, debugged, and tested standalone by serving their respective `index.html` entry points through a local static HTTP server rather than directly opening HTML files via `file://` (which can restrict ES modules, WebAssembly/asset fetching, Unity Web builds, and WebXR/WebAR APIs).
+- **Isolation Limitation:** HTML `<iframe>` document isolation does **not** guarantee independent browser process memory or automatic GPU/WebAssembly resource cleanup when hiding or switching module views. Memory behavior and route-switch lifecycles (especially for Unity WebGL builds) must be observed and verified during integration testing.
 
 ### 3.2. Client-Side Hash-Based Routing
 
@@ -174,6 +177,20 @@ The project uses a shared `assets/` directory:
 
 Module-specific assets remain strictly within their respective module directories. Relative paths (`./` and `../`) must be used for all asset references.
 
+### 3.4. Unity Source Projects vs. Exported Web Builds
+
+Modules 2 and 3 separate editable Unity source projects from their static, browser-ready Web build exports:
+
+| Module | Unity Source Project | Exported Web Build (Portal Target) |
+|---|---|---|
+| Module 2 – Graphical Applications | `unity-projects/module2-viewer/` | `modules/module2-graphical-application/` |
+| Module 3 – Web Games | `unity-projects/module3-game/` | `modules/module3-webgame/` |
+
+**Source Control Strategy:**
+- **Tracked Unity Source Files:** Commit essential project files under `unity-projects/<project>/`, including `Assets/` (and all paired `.meta` files), `Packages/`, and `ProjectSettings/`, so Unity projects remain reproducible and inspectable for academic review.
+- **Tracked Exported Web Builds:** Commit exported static Web build outputs under `modules/module2-graphical-application/` and `modules/module3-webgame/` (including their `Build/` subdirectories) so GitHub Pages can serve them directly.
+- **Excluded Generated Artifacts:** Exclude Unity-generated caches and IDE files (`Library/`, `Temp/`, `Obj/`, `Logs/`, `UserSettings/`, `.vs/`, `*.csproj`, `*.sln`, `MemoryCaptures/`, etc.) via `.gitignore`. Do **not** globally ignore `Build/` or `Builds/` directories.
+
 ---
 
 ## 4. Deployment Architecture
@@ -194,7 +211,8 @@ The deployment includes:
 
 - **Static Access:** All resources must be statically accessible without server-side computation.
 - **Relative Addressing:** Strictly use relative paths to support GitHub Pages repository subpaths (e.g., `https://<username>.github.io/<repo>/`).
-- **Unity Build Output:** Exported Web builds must be committed under their module folders, while intermediate Unity project files remain untracked.
+- **Unity Source & Build Separation:** Unity source projects are tracked under `unity-projects/` (`Assets/`, `.meta` files, `Packages/`, `ProjectSettings/`), generated caches and IDE artifacts remain excluded via `.gitignore`, and exported Web builds are placed under `modules/module2-graphical-application/` and `modules/module3-webgame/`.
+- **Pending Unity Web Build Deployment Checks:** Build size, compression format (Brotli/Gzip vs. uncompressed or decompression fallback), static hosting HTTP headers (`Content-Encoding`, MIME types on GitHub Pages), and deployment file boundaries (ensuring only intended runtime assets are relied upon by the deployed site) are **not yet resolved** and must be explicitly verified during the Web Build tasks.
 - **Secure Contexts for WebXR/AR:** ARCore/WebXR capabilities typically require HTTPS (provided automatically by GitHub Pages).
 
 ### 4.3. Deployment Workflow

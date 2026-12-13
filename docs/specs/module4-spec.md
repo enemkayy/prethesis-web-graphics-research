@@ -24,22 +24,26 @@ This module investigates browser-based 3D model visualization and immersive expe
 
 ## 3. Core Objectives & Implementation Scope
 
-1. **3D Model Visualization:**
+1. **3D Model Visualization (Core):**
    - Embed a 3D model using Google `<model-viewer>` within `modules/module4-webar/index.html`.
    - Provide standard interactive camera controls (pan, orbit rotation, zoom) and lighting presets.
 
-2. **Augmented Reality (AR) Spatial Placement:**
-   - Enable AR mode via `<model-viewer>` attributes (`ar`, `ar-modes="webxr scene-viewer quick-look"`).
+2. **WebAR Spatial Placement (Core):**
+   - Enable WebAR mode via `<model-viewer>` attributes (`ar`, `ar-modes="webxr scene-viewer quick-look"`).
    - Support 1:1 scale spatial placement on compatible mobile devices (ARCore on Android, ARKit/Quick Look on iOS).
    - Ensure model dimensions and scale are accurately defined for realistic physical placement.
 
-3. **WebXR VR Feasibility Investigation:**
+3. **WebXR VR Feasibility Investigation (Required Research Activity):**
    - Investigate and document browser/hardware support for immersive VR sessions via the WebXR Device API (`navigator.xr`).
-   - Assess compatibility on modern VR headsets and browsers (e.g. Meta Quest Browser, Chrome/Edge WebXR).
+   - Assess compatibility, technical requirements, and constraints across modern browsers and VR devices (e.g. Meta Quest Browser, Chrome/Edge WebXR).
 
-4. **Compatibility & Fallbacks:**
+4. **Compatibility & Fallbacks (Core):**
    - Implement diagnostic feature detection for WebXR and AR capabilities.
    - Display clear, user-friendly fallback messaging on non-compatible desktop or mobile browsers explaining hardware and sensor requirements.
+
+5. **Experimental Immersive VR Demonstration (Optional):**
+   - An experimental immersive VR demonstration is **optional** and depends on available VR hardware, browser support, development time, and technical feasibility.
+   - Prioritize core WebAR visualization/placement and the required WebXR VR feasibility investigation before considering any experimental VR prototype.
 
 ---
 

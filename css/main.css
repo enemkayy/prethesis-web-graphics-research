@@ -1125,6 +1125,14 @@ svg {
   --module-badge-bg: rgba(56, 198, 217, 0.14);
 }
 
+/* Give Module 2's Unity shell (toolbar + 3D stage + attribution footer) enough
+   desktop vertical height to avoid unnecessary nested scrolling without altering
+   other modules. */
+.module-view[data-module="02"] .module-frame-shell,
+.module-view[data-module="02"] .module-iframe {
+  min-height: 620px;
+}
+
 .module-view[data-module="03"] {
   --module-accent: var(--color-module-webgame);
   --module-badge-bg: rgba(154, 140, 255, 0.14);
@@ -1915,6 +1923,11 @@ svg {
   .module-frame-shell,
   .module-iframe {
     min-height: 440px;
+  }
+
+  .module-view[data-module="02"] .module-frame-shell,
+  .module-view[data-module="02"] .module-iframe {
+    min-height: 480px;
   }
 
   .shell-stage {

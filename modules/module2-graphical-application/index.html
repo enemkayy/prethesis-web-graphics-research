@@ -1,167 +1,510 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Module 02: Graphical Applications - Prototype Placeholder</title>
+    <title>Module 02: Graphical Applications — Unity WebGL Viewer</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico" />
     <link rel="stylesheet" href="../../css/fonts.css" />
-    <style>
-      :root {
-        --bg-canvas: #0d1626;
-        --bg-surface: #111c30;
-        --bg-tag: #16223a;
-        --border-subtle: #1c2a42;
-        --border-default: #263856;
-        --text-primary: #e6edf7;
-        --text-secondary: #a9b6cb;
-        --text-muted: #7d8ba3;
-        --module-accent: #38c6d9;
-        --module-accent-bg: rgba(56, 198, 217, 0.14);
-        --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-        color-scheme: dark;
-      }
-
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      html,
-      body {
-        min-height: 100dvh;
-        background-color: var(--bg-canvas);
-        color: var(--text-primary);
-        font-family: var(--font-sans);
-        font-size: 16px;
-        line-height: 1.6;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      body {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px;
-      }
-
-      .placeholder-card {
-        width: 100%;
-        max-width: 640px;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-default);
-        border-radius: 12px;
-        padding: 32px;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-
-      .placeholder-meta {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 12px;
-      }
-
-      .module-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 8px 10px;
-        border-radius: 6px;
-        background-color: var(--module-accent-bg);
-        color: var(--module-accent);
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        font-weight: 500;
-        line-height: 1.4;
-        letter-spacing: 0.01em;
-      }
-
-      .status-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 12px;
-        border-radius: 999px;
-        background-color: var(--bg-tag);
-        border: 1px solid var(--border-default);
-        color: var(--text-primary);
-        font-size: 0.75rem;
-        font-weight: 500;
-        line-height: 1.4;
-        letter-spacing: 0.02em;
-      }
-
-      .status-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 999px;
-        background-color: var(--module-accent);
-      }
-
-      h1 {
-        font-size: 1.5rem;
-        font-weight: 600;
-        line-height: 1.25;
-        letter-spacing: -0.01em;
-        color: var(--text-primary);
-      }
-
-      p {
-        font-size: 1rem;
-        color: var(--text-secondary);
-        max-width: 60ch;
-      }
-
-      .tech-specs {
-        margin-top: 8px;
-        padding-top: 16px;
-        border-top: 1px solid var(--border-subtle);
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        list-style: none;
-      }
-
-      .tech-tag {
-        padding: 8px 10px;
-        border-radius: 6px;
-        background-color: var(--bg-tag);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-secondary);
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        font-weight: 500;
-        line-height: 1.4;
-      }
-    </style>
+    <link rel="stylesheet" href="TemplateData/style.css" />
   </head>
   <body>
-    <main class="placeholder-card" aria-labelledby="module-heading">
-      <div class="placeholder-meta">
-        <span class="module-badge">Module 02</span>
-        <span class="status-label">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>Prototype placeholder</span>
-        </span>
+    <main class="viewer-shell" aria-label="Module 02 Unity 3D Product Configurator">
+      <!-- Compact Instrument Toolbar (avoids duplicating the portal's module H1) -->
+      <header class="viewer-toolbar">
+        <div class="toolbar-left">
+          <span
+            class="status-pill"
+            id="viewer-status-pill"
+            data-state="loading"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="viewer-status-text">Loading Unity WebGL…</span>
+          </span>
+          <span class="interaction-hint">
+            Left-drag: Orbit · Scroll: Zoom · Left Panel: Chassis Color
+          </span>
+        </div>
+
+        <div class="toolbar-actions">
+          <button
+            type="button"
+            class="viewer-btn"
+            id="unity-fullscreen-button"
+            disabled
+            aria-label="Enter fullscreen mode"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <polyline
+                points="2,6 2,2 6,2"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <polyline
+                points="10,2 14,2 14,6"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <polyline
+                points="14,10 14,14 10,14"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <polyline
+                points="6,14 2,14 2,10"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>Fullscreen</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Responsive Unity WebGL Stage -->
+      <div id="unity-container">
+        <div id="unity-fullscreen-container">
+          <!--
+            Unity's default matchWebGLToCanvasSize synchronizes the WebGL 2.0
+            drawing buffer with this canvas's CSS layout size and devicePixelRatio.
+            tabindex="0" allows keyboard/pointer focus inside the iframe cleanly.
+          -->
+          <canvas
+            id="unity-canvas"
+            tabindex="0"
+            aria-label="Interactive 3D PC Case WebGL canvas"
+          ></canvas>
+
+          <!-- Unity Initialization Progress Overlay (hidden only after createUnityInstance resolves) -->
+          <div
+            class="viewer-overlay"
+            id="unity-loading-container"
+            role="status"
+            aria-live="polite"
+          >
+            <div class="overlay-card">
+              <div class="overlay-title" id="unity-loading-title">
+                Initializing Unity WebGL Runtime…
+              </div>
+              <p class="overlay-description">
+                Downloading and decompressing WebAssembly runtime and 3D scene
+                assets.
+              </p>
+              <div
+                class="progress-track"
+                role="progressbar"
+                id="unity-progress-track"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div class="progress-fill" id="unity-progress-bar-full"></div>
+              </div>
+              <div class="progress-meta">
+                <span id="unity-loading-stage">Loading loader script…</span>
+                <span id="unity-progress-percent">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Runtime Error Overlay with Retry Action -->
+          <div
+            class="viewer-overlay"
+            id="unity-error-container"
+            role="alert"
+            hidden
+          >
+            <div class="overlay-card overlay-card--error">
+              <div class="overlay-title">Unity WebGL Initialization Failed</div>
+              <p class="overlay-description" id="unity-error-message">
+                The Unity WebGL runtime could not be initialized. Ensure the
+                site is served over HTTP/HTTPS in a WebGL 2.0-capable browser.
+              </p>
+              <div class="overlay-actions">
+                <button
+                  type="button"
+                  class="viewer-btn"
+                  id="unity-retry-button"
+                >
+                  Retry Initialization
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preserved Unity Warning / Diagnostic Banner -->
+          <div id="unity-warning" aria-live="polite"></div>
+        </div>
       </div>
-      <h1 id="module-heading">Graphical Applications</h1>
-      <p>
-        This standalone module document is reserved for the Unity 3D
-        visualization and object configurator prototype. It will explore
-        360-degree orbit camera rotation, bounded zoom controls, Physically
-        Based Rendering (PBR) materials, and interactive appearance
-        customization exported as a Unity Web build.
-      </p>
-      <ul class="tech-specs" aria-label="Planned technologies">
-        <li class="tech-tag">Unity</li>
-        <li class="tech-tag">C#</li>
-        <li class="tech-tag">Unity Web build</li>
-      </ul>
+
+      <!-- Asset Attribution (CC BY 4.0) & Input Compatibility Disclosure -->
+      <footer class="viewer-footer" aria-label="Asset attribution and compatibility notes">
+        <div>
+          <strong>3D Model Attribution:</strong>
+          <a
+            href="https://sketchfab.com/3d-models/custom-gaming-pc-fbx-file-00bb790319c045058290dfbb4873f3ac"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            CUSTOM GAMING PC (FBX file)
+          </a>
+          by <strong>Yolala3D | Y3D</strong>, licensed under
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            CC BY 4.0
+          </a>
+          (modified for Unity URP WebGL inspection: restored textures, custom
+          double-sided shader, studio lighting, and chassis color presets).
+        </div>
+        <div class="footer-note">
+          Third-party hardware logos in source textures remain property of their
+          respective trademark owners; CC BY 4.0 applies to the 3D model only.
+          Desktop mouse-drag orbit and scroll-wheel zoom are supported; touch
+          camera controls are not implemented in this prototype.
+        </div>
+      </footer>
     </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // -------------------------------------------------------------------
+        // DOM References
+        // -------------------------------------------------------------------
+        const canvas = document.querySelector("#unity-canvas");
+        const loadingContainer = document.querySelector("#unity-loading-container");
+        const loadingStage = document.querySelector("#unity-loading-stage");
+        const progressTrack = document.querySelector("#unity-progress-track");
+        const progressBarFull = document.querySelector("#unity-progress-bar-full");
+        const progressPercent = document.querySelector("#unity-progress-percent");
+        const errorContainer = document.querySelector("#unity-error-container");
+        const errorMessageEl = document.querySelector("#unity-error-message");
+        const retryButton = document.querySelector("#unity-retry-button");
+        const fullscreenButton = document.querySelector("#unity-fullscreen-button");
+        const statusPill = document.querySelector("#viewer-status-pill");
+        const statusText = document.querySelector("#viewer-status-text");
+        const warningBanner = document.querySelector("#unity-warning");
+
+        // -------------------------------------------------------------------
+        // Unity Web Build Configuration (Exact Task 4.6 Relative Paths)
+        // -------------------------------------------------------------------
+        const buildUrl = "Build";
+        const loaderUrl =
+          buildUrl + "/experiment-render-scale-1-msaa-2x.loader.js";
+
+        const config = {
+          arguments: [],
+          dataUrl:
+            buildUrl + "/experiment-render-scale-1-msaa-2x.data.unityweb",
+          frameworkUrl:
+            buildUrl +
+            "/experiment-render-scale-1-msaa-2x.framework.js.unityweb",
+          codeUrl:
+            buildUrl + "/experiment-render-scale-1-msaa-2x.wasm.unityweb",
+          streamingAssetsUrl: "StreamingAssets",
+          fullscreenElementID: "unity-fullscreen-container",
+          companyName: "DefaultCompany",
+          productName: "module2-viewer",
+          productVersion: "0.1.0",
+          showBanner: unityShowBanner,
+          // Preserve Unity's default matchWebGLToCanvasSize (true) and browser
+          // devicePixelRatio without forcing a fixed override.
+        };
+
+        // Lifecycle guard flags to prevent duplicate initialization or stale callbacks.
+        let activeUnityInstance = null;
+        let isInitializing = false;
+        let isDisposing = false;
+
+        /**
+         * Updates the compact status indicator pill in the viewer toolbar.
+         * @param {"loading"|"ready"|"error"} state
+         * @param {string} label
+         */
+        function setStatus(state, label) {
+          if (statusPill) {
+            statusPill.setAttribute("data-state", state);
+          }
+          if (statusText) {
+            statusText.textContent = label;
+          }
+        }
+
+        /**
+         * Reflects Unity-reported initialization progress (0.0 to 1.0) without
+         * fabricating synthetic percentages or assuming undocumented pipeline stages.
+         * @param {number} progress
+         */
+        function updateProgress(progress) {
+          const clamped = Math.max(0, Math.min(1, Number(progress) || 0));
+          const pct = Math.round(clamped * 100);
+          if (progressBarFull) {
+            progressBarFull.style.width = pct + "%";
+          }
+          if (progressTrack) {
+            progressTrack.setAttribute("aria-valuenow", String(pct));
+          }
+          if (progressPercent) {
+            progressPercent.textContent = pct + "%";
+          }
+          if (loadingStage) {
+            loadingStage.textContent =
+              "Loading Unity WebGL runtime & scene assets…";
+          }
+        }
+
+        /**
+         * Displays a user-facing error state inside the viewport with Retry.
+         * @param {string} message
+         */
+        function showFatalError(message) {
+          setStatus("error", "Initialization Failed");
+          if (loadingContainer) {
+            loadingContainer.hidden = true;
+          }
+          if (errorMessageEl) {
+            errorMessageEl.textContent = message;
+          }
+          if (errorContainer) {
+            errorContainer.hidden = false;
+          }
+          if (fullscreenButton) {
+            fullscreenButton.disabled = true;
+          }
+        }
+
+        /**
+         * Preserves Unity's runtime warning/error banner callback without
+         * suppressing warnings from the Console or UI.
+         * @param {string} msg
+         * @param {string} type
+         */
+        function unityShowBanner(msg, type) {
+          if (!warningBanner) {
+            return;
+          }
+          const item = document.createElement("div");
+          item.className = "unity-banner-item";
+          item.textContent = String(msg);
+
+          if (type === "error") {
+            item.classList.add("unity-banner-item--error");
+          } else if (type === "warning") {
+            item.classList.add("unity-banner-item--warning");
+            window.setTimeout(() => {
+              item.remove();
+              warningBanner.style.display = warningBanner.children.length
+                ? "flex"
+                : "none";
+            }, 6000);
+          }
+
+          warningBanner.appendChild(item);
+          warningBanner.style.display = "flex";
+        }
+
+        /**
+         * Synchronizes fullscreen button availability with browser Fullscreen API
+         * support and current Unity runtime readiness.
+         */
+        function syncFullscreenButton() {
+          if (!fullscreenButton) {
+            return;
+          }
+          const canFullscreen = Boolean(
+            document.fullscreenEnabled || document.webkitFullscreenEnabled
+          );
+          fullscreenButton.disabled = !(activeUnityInstance && canFullscreen);
+          if (!canFullscreen) {
+            fullscreenButton.title =
+              "Fullscreen is not supported in this browser context.";
+          } else {
+            fullscreenButton.removeAttribute("title");
+          }
+        }
+
+        /**
+         * Starts Unity runtime instantiation once the loader script is available.
+         * Guards against duplicate calls, synchronous throws, and late resolution
+         * after non-persisted page teardown.
+         */
+        function startUnityRuntime() {
+          if (isInitializing || activeUnityInstance || isDisposing) {
+            return;
+          }
+          if (typeof window.createUnityInstance !== "function") {
+            showFatalError(
+              "Unity loader script loaded, but createUnityInstance is unavailable."
+            );
+            return;
+          }
+
+          isInitializing = true;
+          setStatus("loading", "Initializing Unity…");
+          if (errorContainer) {
+            errorContainer.hidden = true;
+          }
+          if (loadingContainer) {
+            loadingContainer.hidden = false;
+          }
+
+          let initPromise;
+          try {
+            initPromise = window.createUnityInstance(
+              canvas,
+              config,
+              updateProgress
+            );
+          } catch (syncErr) {
+            isInitializing = false;
+            const detail =
+              syncErr && syncErr.message
+                ? syncErr.message
+                : String(syncErr || "Unknown synchronous error");
+            showFatalError("Unity WebGL could not start: " + detail);
+            return;
+          }
+
+          Promise.resolve(initPromise)
+            .then((unityInstance) => {
+              isInitializing = false;
+              if (isDisposing) {
+                // Document began tearing down while initialization was pending.
+                if (unityInstance && typeof unityInstance.Quit === "function") {
+                  unityInstance.Quit().catch(() => {});
+                }
+                return;
+              }
+
+              activeUnityInstance = unityInstance;
+              if (loadingContainer) {
+                loadingContainer.hidden = true;
+              }
+              setStatus("ready", "WebGL 2.0 Ready");
+              syncFullscreenButton();
+            })
+            .catch((err) => {
+              isInitializing = false;
+              if (isDisposing) {
+                return;
+              }
+              const detail =
+                err && err.message ? err.message : String(err || "Unknown error");
+              showFatalError("Unity WebGL could not start: " + detail);
+            });
+        }
+
+        /**
+         * Injects the generated Unity loader script once and wires load/error
+         * handlers so missing or blocked scripts surface a clean Retry UI.
+         */
+        function loadUnityScript() {
+          if (isDisposing) {
+            return;
+          }
+          if (typeof window.createUnityInstance === "function") {
+            startUnityRuntime();
+            return;
+          }
+
+          const script = document.createElement("script");
+          script.src = loaderUrl;
+          script.onload = () => {
+            startUnityRuntime();
+          };
+          script.onerror = () => {
+            showFatalError(
+              "Failed to load Unity loader script (" +
+                loaderUrl +
+                "). Verify that the repository is served over HTTP and that Build/ files exist."
+            );
+          };
+          document.body.appendChild(script);
+        }
+
+        // Wire fullscreen button (uses Unity's fullscreenElementID container)
+        if (fullscreenButton) {
+          fullscreenButton.addEventListener("click", () => {
+            if (activeUnityInstance) {
+              activeUnityInstance.SetFullscreen(1);
+            }
+          });
+        }
+
+        // Wire Retry button to perform a clean document reload on failure
+        if (retryButton) {
+          retryButton.addEventListener("click", () => {
+            window.location.reload();
+          });
+        }
+
+        // BFCache-aware runtime teardown:
+        // When event.persisted is true, the browser is preserving the document in
+        // Back/Forward Cache; keep the runtime intact so restoration stays consistent.
+        // For ordinary teardown (event.persisted === false), attempt cooperative Quit().
+        // Note: browsers do not guarantee completion of asynchronous Quit() promises
+        // during document teardown.
+        window.addEventListener("pagehide", (event) => {
+          if (event && event.persisted) {
+            return;
+          }
+          isDisposing = true;
+          if (activeUnityInstance) {
+            const instanceToQuit = activeUnityInstance;
+            activeUnityInstance = null;
+            syncFullscreenButton();
+            try {
+              instanceToQuit.Quit().catch(() => {});
+            } catch (_err) {
+              // Ignore synchronous teardown errors during document unload.
+            }
+          }
+        });
+
+        // Synchronize UI state if the browser restores this document from BFCache.
+        window.addEventListener("pageshow", (event) => {
+          if (!event || !event.persisted) {
+            return;
+          }
+          isDisposing = false;
+          if (activeUnityInstance) {
+            if (loadingContainer) {
+              loadingContainer.hidden = true;
+            }
+            if (errorContainer) {
+              errorContainer.hidden = true;
+            }
+            setStatus("ready", "WebGL 2.0 Ready");
+            syncFullscreenButton();
+          } else if (!isInitializing) {
+            loadUnityScript();
+          }
+        });
+
+        loadUnityScript();
+      })();
+    </script>
   </body>
 </html>

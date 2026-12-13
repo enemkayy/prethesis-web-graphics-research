@@ -10,6 +10,7 @@ web
 
 - **Primary Users:** Academic evaluators, thesis supervisors, and committee reviewers examining technical feasibility, rendering behavior, interaction capabilities, and cross-browser/device compatibility across four distinct web graphics paradigms.
 - **Secondary Users:** Students, researchers, and web graphics developers studying implementation patterns, architectural boundaries, and integration techniques for WebGL, Unity WebGL, and WebXR prototypes.
+- **General Users:** General web visitors interested in exploring interactive 3D workspace prototypes directly in a standard browser without installing dedicated desktop software, while the platform's primary purpose remains academic research and evaluation.
 
 ## Product Purpose
 
@@ -19,6 +20,20 @@ web
   3. **Module 3 – Web Games:** Unity WebGL single-room interactive environment with WASD movement, mouse-look, and raycast interactions.
   4. **Module 4 – AR/VR:** Google `<model-viewer>` 1:1 spatial AR placement and WebXR VR feasibility investigation.
 - Success means delivering a clean, reliable, client-side web portal that allows evaluators to assess technical feasibility, observable rendering behavior, interaction responsiveness, and cross-device compatibility limitations under standard web conditions without backend infrastructure or unnecessary framework overhead.
+
+## Shared Experimental Scenario
+
+To give all four research prototypes a cohesive demonstration theme, the platform adopts a **general-purpose 3D workspace** scenario suitable for studying, working, gaming, entertainment, and personal computing.
+
+- **Primary Reference Object:** A **desktop PC case** serves as the recurring primary reference object across modules.
+- **Representative Workspace Objects:** Additional workspace items—such as desks, chairs, monitors, and desktop accessories—support broader spatial and room-scale demonstrations where appropriate.
+- **Conceptual Progression Across Modules:**
+  1. **Module 1 – Product Preview:** Native WebGL 2.0 rendering of a 3D desktop PC case with custom shaders and interactive viewing controls.
+  2. **Module 2 – Interactive Inspection:** Unity-based 3D inspection of a desktop PC case with 360-degree horizontal and bounded vertical orbit camera controls, bounded zoom, and PBR material customization.
+  3. **Module 3 – Spatial Arrangement:** Unity-based single-room workspace environment where users navigate and select, move, rotate, and place representative workspace objects via raycasting.
+  4. **Module 4 – Spatial and Immersive Visualization:** Browser-based WebAR 1:1 spatial placement using `<model-viewer>`, alongside a WebXR VR feasibility investigation (with an optional experimental VR demonstration).
+
+This progression is **conceptual**, not a required sequence of user actions. Users can launch any module independently from the portal, and the four modules remain **technically independent**—they do not require identical 3D model files or shared application state.
 
 ## Positioning
 
