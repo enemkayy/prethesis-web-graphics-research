@@ -40,8 +40,8 @@
       badge: "02",
       title: "Graphical Applications",
       summary:
-        "Investigate interactive 3D visualization and object customization through camera controls and material properties.",
-      tags: ["Unity", "C#", "Unity Web build"],
+        "Investigate interactive 3D visualization and object customization through camera controls and PBR material properties.",
+      tags: ["Unity", "C#", "WebGL 2.0", "WebAssembly"],
       iframeSrc: "./modules/module2-graphical-application/index.html",
     },
     "/module3": {

@@ -1,18 +1,363 @@
-body { padding: 0; margin: 0 }
-#unity-container { position: absolute }
-#unity-container.unity-desktop { left: 50%; top: 50%; transform: translate(-50%, -50%) }
-#unity-container.unity-mobile { position: fixed; width: 100%; height: 100% }
-.unity-mobile #unity-fullscreen-container { width: 100%; height: 100% }
-#unity-fullscreen-container { position: relative; }
-#unity-canvas { position: absolute; width: 100%; height: 100%; background: #231F20 }
-#unity-loading-container { position: absolute; width: 100%; height: 100%; backdrop-filter: blur(5px); display: none; }
-#unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-#unity-logo { width: 154px; height: 130px; background: url('unity-logo-dark.png') no-repeat center }
-#unity-progress-bar-empty { width: 141px; height: 18px; margin-top: 10px; margin-left: 6.5px; background: url('progress-bar-empty-dark.png') no-repeat center }
-#unity-progress-bar-full { width: 0%; height: 18px; margin-top: 10px; background: url('progress-bar-full-dark.png') no-repeat center }
-#unity-footer { position: relative }
-.unity-mobile #unity-footer { display: none }
-#unity-logo-title-footer { float:left; width: 102px; height: 38px; background: url('unity-logo-title-footer.png') no-repeat center }
-#unity-build-title { float: right; margin-right: 10px; line-height: 38px; font-family: arial; font-size: 18px }
-#unity-fullscreen-button { cursor:pointer; float: right; width: 38px; height: 38px; background: url('fullscreen-button.png') no-repeat center }
-#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; padding: 10px; display: none }
+/**
+ * Module 02: Graphical Applications — Responsive Unity Web Player Shell Styles
+ *
+ * Aligns the exported Unity 6000.6.3f1 WebGL viewer with the Web Graphics Lab
+ * dark scientific design system (DESIGN.md) while keeping the layout fully
+ * responsive inside the portal iframe (#/module2) and when opened standalone.
+ *
+ * Canvas sizing principle:
+ * - No fixed 960x600 desktop container that overflows narrower viewports.
+ * - #unity-canvas fills 100% of #unity-fullscreen-container via flex layout.
+ * - Unity's default matchWebGLToCanvasSize keeps the WebGL 2.0 drawing buffer
+ *   synchronized with the CSS layout box and window.devicePixelRatio.
+ */
+
+:root {
+  --bg-canvas: #0d1626;
+  --bg-surface: #111c30;
+  --bg-surface-elevated: #15233b;
+  --bg-stage: #1e293b;
+  --border-subtle: #1c2a42;
+  --border-default: #263856;
+  --border-strong: #344c72;
+  --text-primary: #e6edf7;
+  --text-secondary: #a9b6cb;
+  --text-muted: #7d8ba3;
+  --module-accent: #38c6d9;
+  --module-accent-bg: rgba(56, 198, 217, 0.14);
+  --color-success: #45c493;
+  --color-warning: #e5b869;
+  --color-error: #f0706a;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Main flex column shell fills both the portal iframe and standalone tabs */
+.viewer-shell {
+  width: 100%;
+  min-height: 100dvh;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-canvas);
+}
+
+/* Compact top utility bar (no duplicate page H1 inside the portal iframe) */
+.viewer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  min-width: 0;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-default);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--module-accent);
+  flex-shrink: 0;
+}
+
+.status-pill[data-state="ready"] .status-dot {
+  background-color: var(--color-success);
+}
+
+.status-pill[data-state="error"] .status-dot {
+  background-color: var(--color-error);
+}
+
+.interaction-hint {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.viewer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.viewer-btn:hover:not(:disabled) {
+  background-color: #1b2d4b;
+  border-color: var(--border-strong);
+}
+
+.viewer-btn:focus-visible {
+  outline: 2px solid var(--module-accent);
+  outline-offset: 2px;
+}
+
+.viewer-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive 3D viewport container */
+#unity-container {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 420px;
+  background-color: var(--bg-stage);
+  overflow: hidden;
+}
+
+#unity-fullscreen-container {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  background-color: var(--bg-stage);
+}
+
+#unity-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background-color: var(--bg-stage);
+  outline: none;
+}
+
+/* Fullscreen mode fills the entire display cleanly */
+#unity-fullscreen-container:fullscreen,
+#unity-fullscreen-container:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+}
+
+/* Loading & Error Overlays inside the viewport */
+.viewer-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: rgba(13, 22, 38, 0.92);
+  backdrop-filter: blur(4px);
+}
+
+.viewer-overlay[hidden] {
+  display: none;
+}
+
+.overlay-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100% - 16px);
+  padding: 24px;
+  border-radius: 10px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.overlay-card--error {
+  border-color: rgba(240, 112, 106, 0.5);
+}
+
+.overlay-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.overlay-description {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--module-accent);
+  transition: width 120ms linear;
+}
+
+.progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.overlay-actions {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Non-blocking Unity runtime banner (warnings / diagnostics) */
+#unity-warning {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  z-index: 15;
+  width: min(92%, 560px);
+  max-height: 35%;
+  overflow-y: auto;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.unity-banner-item {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.unity-banner-item--warning {
+  border-color: rgba(229, 184, 105, 0.6);
+  color: var(--color-warning);
+}
+
+.unity-banner-item--error {
+  border-color: rgba(240, 112, 106, 0.7);
+  color: var(--color-error);
+}
+
+/* Attribution & Device Compatibility Footer Strip */
+.viewer-footer {
+  padding: 10px 16px;
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.viewer-footer a {
+  color: var(--module-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.viewer-footer a:hover {
+  color: #79dce9;
+}
+
+.viewer-footer a:focus-visible {
+  outline: 2px solid var(--module-accent);
+  outline-offset: 2px;
+}
+
+.footer-note {
+  color: var(--text-muted);
+}
+
+/* Tablet and narrow viewport adjustments */
+@media (max-width: 768px) {
+  .viewer-toolbar {
+    padding: 8px 12px;
+  }
+
+  #unity-container,
+  #unity-fullscreen-container {
+    min-height: 360px;
+  }
+
+  .viewer-footer {
+    padding: 8px 12px;
+  }
+}

@@ -55,7 +55,7 @@
 - [x] Implement bounded mouse-wheel zoom functionality.
 - [x] Configure PBR materials and basic color customization controls.
 - [x] Export the project as a Unity Web build into `modules/module2-graphical-application/` and verify build size, compression, and hosting requirements.
-- [ ] Integrate the exported build into the Web Portal (`#/module2`) using relative paths.
+- [x] Integrate the exported build into the Web Portal (`#/module2`) using relative paths.
 - [ ] Test rendering, interaction, and iframe behavior in the browser.
 
 ## Phase 5 – Module 3: Web Games
