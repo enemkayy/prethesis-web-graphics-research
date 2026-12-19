@@ -6,7 +6,7 @@
 
 The **Pre-thesis Web Graphics Research Platform** is a web-based research platform developed to explore and demonstrate four graphical application technologies: WebGL Graphics, Graphical Applications, Web Games, and Augmented Reality/Virtual Reality (AR/VR).
 
-The platform provides a common web interface through which users can access and interact with four independent Proof-of-Concept (PoC) prototypes.
+The platform provides a common web interface for four independent Proof-of-Concept (PoC) prototypes. The descriptions below define the target architecture and module scope; the implementation and verification status of each module is maintained in the root `TASKS.md`. Routes for modules that are still under development may display placeholder pages.
 
 The primary objective is to investigate the implementation feasibility, interaction capabilities, integration requirements, and browser/device compatibility of these technologies within a shared web environment.
 
@@ -29,7 +29,7 @@ The project has the following objectives:
 | Module 2 – Graphical Applications | Unity, C#, Unity Web build | `modules/module2-graphical-application/` | `unity-projects/module2-viewer/` |
 | Module 3 – Web Games | Unity, C#, Unity Web build | `modules/module3-webgame/` | `unity-projects/module3-game/` |
 | Module 4 – AR/VR | Google `<model-viewer>`, WebXR | `modules/module4-webar/` | — |
-| Deployment | GitHub Pages (static hosting) | Repository Root | — |
+| Deployment | GitHub Actions, GitHub Pages (static hosting) | `_site/` (CI-generated static artifact) | — |
 
 The platform is designed as a client-side application and does not require a backend server or database.
 
@@ -86,8 +86,8 @@ The portal provides two main view types alongside lightweight static information
    - **Project Footer:** Understated academic metadata (Pre-thesis project status, technologies, static GitHub Pages deployment).
 
 2. **Module View (`#/module1` – `#/module4`):**
-   - Embeds the selected independent module within the shared content area using an HTML `<iframe>`.
-   - Provides separate browsing contexts for each module, isolating DOM, CSS, and JavaScript global scopes at the document level (note that iframe isolation does **not** guarantee independent browser process memory or automatic GPU/WebAssembly resource cleanup).
+   - Embeds the selected independent module in a single shared HTML `<iframe>` (`#module-iframe`), whose source is controlled by the hash router.
+   - Each loaded module has its own document and JavaScript global scope, separate from the portal shell. This document-level isolation does **not** imply a security sandbox, separate browser processes, or automatic GPU/WebAssembly resource cleanup.
    - Displays a contextual breadcrumb (e.g. `Overview / WebGL Graphics`) in the header allowing one-click return to the Overview Dashboard.
 
 3. **Static Informational Views (`#/docs`, `#/about`):**
@@ -142,11 +142,13 @@ The four modules are described below:
 
 ### 3.1. Integration Approach
 
-The four graphical application modules are integrated into the common Web Portal through a lightweight navigation and presentation mechanism.
+The common Web Portal integrates the four module entry points through a lightweight navigation and presentation mechanism. Completed prototypes provide their runtime experience at these entry points; unfinished modules may expose placeholders.
 
 The portal and individual modules remain loosely coupled:
-- Modules execute within their own document contexts via HTML `<iframe>` elements.
-- No styles or global JavaScript variables leak between modules or into the host portal shell.
+- A single shared iframe loads the selected module document. Switching to a different module changes its source; navigating to Overview, Documentation, or About hides the module view and can retain the current document and runtime.
+- Module CSS and JavaScript globals are scoped to the loaded document rather than the portal shell. The iframe is used for document isolation, not as a guarantee of a security sandbox.
+- Portal-level iframe loading and module-level runtime readiness are separate states. In particular, Module 2 has its own Unity initialization, loading, error, and retry states. The iframe load event alone is not proof that a Unity scene is ready for interaction.
+- Module 3 will require verification of keyboard focus, pointer lock, cursor release/reacquisition, and route-switch behavior when its Web build is integrated.
 - Modules can be developed, debugged, and tested standalone by serving their respective `index.html` entry points through a local static HTTP server rather than directly opening HTML files via `file://` (which can restrict ES modules, WebAssembly/asset fetching, Unity Web builds, and WebXR/WebAR APIs).
 - **Isolation Limitation:** HTML `<iframe>` document isolation does **not** guarantee independent browser process memory or automatic GPU/WebAssembly resource cleanup when hiding or switching module views. Memory behavior and route-switch lifecycles (especially for Unity WebGL builds) must be observed and verified during integration testing.
 
@@ -165,7 +167,7 @@ The portal navigation is driven by a lightweight client-side router (`js/router.
 | `#/about` | About View | Displays static research metadata within portal content area |
 
 **Routing Advantages:**
-- **Static Hosting Compatibility:** Full compatibility with GitHub Pages static hosting without requiring server-side URL rewrite rules.
+- **Static Hosting Compatibility:** Hash routing does not require server-side URL rewrite rules. Relative resource paths must still be verified under the repository subpath.
 - **History & Deep Linking:** Seamless browser Back and Forward navigation, with direct bookmarking to specific modules or views.
 - **Zero Dependencies:** Implemented using standard `window.location.hash` and the `hashchange` event in Vanilla JavaScript.
 
@@ -189,7 +191,8 @@ Modules 2 and 3 separate editable Unity source projects from their static, brows
 **Source Control Strategy:**
 - **Tracked Unity Source Files:** Commit essential project files under `unity-projects/<project>/`, including `Assets/` (and all paired `.meta` files), `Packages/`, and `ProjectSettings/`, so Unity projects remain reproducible and inspectable for academic review.
 - **Tracked Exported Web Builds:** Commit exported static Web build outputs under `modules/module2-graphical-application/` and `modules/module3-webgame/` (including their `Build/` subdirectories) so GitHub Pages can serve them directly.
-- **Excluded Generated Artifacts:** Exclude Unity-generated caches and IDE files (`Library/`, `Temp/`, `Obj/`, `Logs/`, `UserSettings/`, `.vs/`, `*.csproj`, `*.sln`, `MemoryCaptures/`, etc.) via `.gitignore`. Do **not** globally ignore `Build/` or `Builds/` directories.
+- **Excluded Generated Artifacts:** Exclude Unity-generated caches and IDE files (`Library/`, `Temp/`, `Obj/`, `Logs/`, `UserSettings/`, `.vs/`, `*.csproj`, `*.sln`, `*.slnx`, `MemoryCaptures/`, etc.) via `.gitignore`. Do **not** globally ignore `Build/` or `Builds/` directories.
+- **Deployment Boundary:** The CI workflow publishes the exported runtime directories, not the editable projects under `unity-projects/`. Unity exports are created and verified before they are committed; the Pages workflow does not invoke the Unity Editor or compile C#.
 
 ---
 
@@ -197,33 +200,82 @@ Modules 2 and 3 separate editable Unity source projects from their static, brows
 
 ### 4.1. Deployment Platform
 
-The platform is deployed using **GitHub Pages**, providing static website hosting.
+The platform uses **GitHub Pages** for static hosting and a dedicated **GitHub Actions** workflow for deployment. The Pages source is configured as **GitHub Actions**, rather than *Deploy from a branch*.
 
-The repository root `index.html` serves as the main entry point.
+- **Workflow:** `.github/workflows/deploy-pages.yml` (`Deploy GitHub Pages`).
+- **Deployment branch:** `main`. A push to `main`, including a merged pull request, triggers the workflow automatically. Manual execution is available through `workflow_dispatch`.
+- **Source entry point:** the root `index.html`.
+- **Published entry point:** `_site/index.html` in the generated static artifact.
+- **Hosting URL pattern:** `https://<username>.github.io/<repository>/`. The actual deployment URL is supplied by the Pages deployment job.
 
-The deployment includes:
-- Portal HTML, CSS, JavaScript files, and local fonts.
-- Module HTML pages and JavaScript resources.
-- Exported Unity Web build files.
-- Required 3D models and static assets.
+The repository remains the canonical home for source code, Unity projects, research notes, and test evidence. Only the files needed by the static website and explicitly linked documentation are staged for deployment. The workflow neither compiles Unity source nor requires a server-side application.
 
-### 4.2. Deployment Considerations
+### 4.2. Static Artifact and Publication Boundaries
 
-- **Static Access:** All resources must be statically accessible without server-side computation.
-- **Relative Addressing:** Strictly use relative paths to support GitHub Pages repository subpaths (e.g., `https://<username>.github.io/<repo>/`).
-- **Unity Source & Build Separation:** Unity source projects are tracked under `unity-projects/` (`Assets/`, `.meta` files, `Packages/`, `ProjectSettings/`), generated caches and IDE artifacts remain excluded via `.gitignore`, and exported Web builds are placed under `modules/module2-graphical-application/` and `modules/module3-webgame/`.
-- **Pending Unity Web Build Deployment Checks:** Build size, compression format (Brotli/Gzip vs. uncompressed or decompression fallback), static hosting HTTP headers (`Content-Encoding`, MIME types on GitHub Pages), and deployment file boundaries (ensuring only intended runtime assets are relied upon by the deployed site) are **not yet resolved** and must be explicitly verified during the Web Build tasks.
-- **Secure Contexts for WebXR/AR:** ARCore/WebXR capabilities typically require HTTPS (provided automatically by GitHub Pages).
+The workflow constructs a clean `_site/` directory on the CI runner using an explicit staging allowlist:
+
+| Included in the Pages artifact | Purpose |
+|---|---|
+| `index.html` | Web Portal entry point |
+| `css/`, `js/` | Portal styles and navigation scripts |
+| `assets/` | Shared fonts, icons, and other static assets |
+| `modules/` | Module pages, module-specific assets, and exported Unity Web builds |
+| `README.md` | Documentation linked by the portal |
+| `docs/ARCHITECTURE.md` | Linked architecture documentation |
+| `docs/specs/module1-spec.md` through `module4-spec.md` | Linked module specifications |
+| `.nojekyll` | Generated marker for the staged static site |
+
+The workflow excludes `unity-projects/`, `docs/research/`, `docs/design-reference/`, `AGENTS.md`, `DESIGN.md`, `PRODUCT.md`, `TASKS.md`, and `.github/` from the staged artifact. Other repository files outside the allowlist are not copied. This keeps development material out of the deployment artifact without deleting it from the source repository; it is not a mechanism for making public repository contents private.
+
+The validation step checks the presence of required portal files, fonts, documentation, module entry points, Module 1 runtime resources, and the currently selected Module 2 Unity Build files. It also verifies that the specified excluded paths are absent. The validation reports the staged file count and size.
+
+Because `modules/` and `assets/` are copied recursively, future Module 3 and Module 4 runtime resources will be included when committed under these directories. Review the explicit `required_files` list when replacing a Unity export or adding new required runtime files. In particular, the current checks for Module 3 and Module 4 entry points do not establish that those prototypes are fully implemented.
 
 ### 4.3. Deployment Workflow
 
-1. Develop and test the Web Portal locally with a static HTTP server.
-2. Implement and verify each module independently.
-3. Export Unity projects into their respective Web build directories.
-4. Verify hash routing and iframe loading across all module views.
-5. Push approved commits to GitHub.
-6. Configure GitHub Pages to serve from the repository branch.
-7. Verify live portal navigation and prototype responsiveness.
+The development and deployment sequence is:
+
+1. Develop and test the portal and each module locally with a static HTTP server. For Unity modules, export a verified Web build into its designated `modules/` directory.
+2. Review changes, verify relevant tests and relative resource paths, and merge approved commits into `main` using the normal Git workflow.
+3. A push to `main` starts the GitHub Actions workflow automatically. For initial configuration or an intentional redeployment, it can also be run manually on `main`.
+4. The `build` job checks out the revision, configures Pages, stages and validates `_site/`, then uploads the static artifact using the official Pages actions.
+5. After a successful `build` job, the `deploy` job publishes the artifact to the `github-pages` environment and exposes the deployment URL.
+6. Inspect the Actions result and verify the deployed website in supported browsers. A successful workflow run confirms publication, not functional correctness of every module.
+
+```text
+Approved changes / verified local Unity exports
+                      |
+                 GitHub main
+                      |
+     push to main / manual workflow_dispatch
+                      |
+     build: checkout -> configure Pages
+             -> stage _site -> validate
+             -> upload Pages artifact
+                      |
+           deploy: publish artifact
+                      |
+            GitHub Pages (HTTPS)
+                      |
+         Browser -> Portal -> Module iframe
+```
+
+The workflow uses the `pages` concurrency group with `cancel-in-progress: false` to avoid interrupting an active deployment. It grants `contents: read`, `pages: write`, and `id-token: write` permissions and does not require application-level deployment credentials.
+
+### 4.4. Deployment Considerations and Verification Status
+
+- **Static access:** The site must operate using static resources and browser-side execution, without a backend, database, or server-side routing.
+- **Relative addressing:** Keep relative paths for HTML, CSS, JavaScript, models, and Unity loader/asset references so the deployment works under a repository subpath.
+- **Unity Web packaging:** Module 2 has a verified local static-HTTP baseline using Gzip compression with Decompression Fallback. Its selected export uses `.unityweb` assets and can load locally without custom compression response headers. This does not establish the published GitHub Pages response headers or imply that Module 3 will inherit the same configuration automatically.
+- **Build profile and artifact validation:** During each Unity Web build task, verify the effective build profile, compression/fallback settings, actual exported filenames and sizes, and the artifact allowlist. Preserve any customized Unity HTML/CSS player shell when re-exporting.
+- **HTTP response and runtime checks:** Verify deployed resource URLs, HTTP status, content encoding/MIME types where relevant, Unity runtime readiness, controls, error recovery, and iframe behavior. Local browser tests are not a substitute for production-host checks.
+- **Secure contexts:** GitHub Pages provides HTTPS hosting, which is useful for AR/WebXR features requiring a secure context. Actual availability also depends on the browser, device, permissions, and platform-specific AR/VR support.
+- **Research verification boundary:** Module 1 and Module 2 have completed their documented local functional evaluations. The Pages workflow has been configured and a successful deployment was reported by the student following the deployment fix. This does not establish final end-to-end production verification of all four modules. Remaining module integration, deployed-device/browser checks, and final deployment documentation are tracked in Phases 7 and 8 of `TASKS.md`.
+
+Workflow configuration is the authoritative record of the CI jobs and staged file list:
+
+- [Deployment workflow](https://github.com/enemkayy/prethesis-web-graphics-research/blob/main/.github/workflows/deploy-pages.yml)
+- [GitHub Pages documentation](https://docs.github.com/en/pages)
 
 ---
 
