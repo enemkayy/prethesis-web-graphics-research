@@ -60,7 +60,7 @@
 
 ## Phase 5 – Module 3: Web Games
 
-- [ ] Set up the Unity project.
+- [x] Set up the Unity project.
 - [ ] Create a single-room interactive environment.
 - [ ] Implement WASD character movement.
 - [ ] Implement mouse-look camera controls.
