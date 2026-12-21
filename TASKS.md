@@ -64,7 +64,7 @@
 - [x] Create a single-room interactive environment.
 - [x] Implement WASD character movement.
 - [x] Implement mouse-look camera controls.
-- [ ] Configure BoxCollider boundaries.
+- [x] Configure BoxCollider boundaries.
 - [ ] Implement object interaction using Physics.Raycast().
 - [ ] Export the project as a Unity Web build.
 - [ ] Integrate the build into the Web Portal.
