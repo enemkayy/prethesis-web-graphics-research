@@ -62,7 +62,7 @@
 
 - [x] Set up the Unity project.
 - [x] Create a single-room interactive environment.
-- [ ] Implement WASD character movement.
+- [x] Implement WASD character movement.
 - [ ] Implement mouse-look camera controls.
 - [ ] Configure BoxCollider boundaries.
 - [ ] Implement object interaction using Physics.Raycast().
