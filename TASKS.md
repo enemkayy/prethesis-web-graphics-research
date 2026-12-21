@@ -61,7 +61,7 @@
 ## Phase 5 – Module 3: Web Games
 
 - [x] Set up the Unity project.
-- [ ] Create a single-room interactive environment.
+- [x] Create a single-room interactive environment.
 - [ ] Implement WASD character movement.
 - [ ] Implement mouse-look camera controls.
 - [ ] Configure BoxCollider boundaries.
