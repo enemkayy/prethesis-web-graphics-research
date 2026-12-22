@@ -63,6 +63,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ab1f669fc93816c4eb057f8eabf8e499, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7327282395870801942}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ab1f669fc93816c4eb057f8eabf8e499, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8047333385394542196}
   m_SourcePrefab: {fileID: 100100000, guid: ab1f669fc93816c4eb057f8eabf8e499, type: 3}
 --- !u!1 &8588895716824543196 stripped
 GameObject:
@@ -90,3 +93,16 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.0874, y: 0.0854, z: 0.1163}
   m_Center: {x: 0, y: 0.0427, z: 0}
+--- !u!114 &8047333385394542196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8588895716824543196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64f076e60263542488adc346e6a4af80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Prethesis.Module3.InteractableObject
+  displayName: Mug

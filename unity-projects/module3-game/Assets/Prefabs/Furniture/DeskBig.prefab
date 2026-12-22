@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8780934058270467304}
   - component: {fileID: 3678155355418968707}
+  - component: {fileID: 6879588169849551862}
   m_Layer: 0
   m_Name: Col_Tabletop
   m_TagString: Untagged
@@ -53,6 +54,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.4761, y: 0.0534, z: 1.0518}
   m_Center: {x: 0, y: 0.7233, z: 0}
+--- !u!114 &6879588169849551862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 972770295588539743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8691135d53255f84eabdc107b0e83585, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Prethesis.Module3.PlacementSurface
+  surfaceName: Desk Surface
+  allowPlacement: 1
+  isOverlaySurface: 0
 --- !u!1 &4356549263633527619
 GameObject:
   m_ObjectHideFlags: 0

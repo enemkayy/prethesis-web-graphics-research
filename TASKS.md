@@ -65,7 +65,7 @@
 - [x] Implement WASD character movement.
 - [x] Implement mouse-look camera controls.
 - [x] Configure BoxCollider boundaries.
-- [ ] Implement object interaction using Physics.Raycast().
+- [x] Implement object interaction using Physics.Raycast().
 - [ ] Export the project as a Unity Web build.
 - [ ] Integrate the build into the Web Portal.
 - [ ] Test gameplay and browser compatibility.

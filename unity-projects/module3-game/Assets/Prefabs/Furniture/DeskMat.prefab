@@ -63,6 +63,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: fe7a2f6dfc2ab3848b7c8912c1b2ac98, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7988667926632674799}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: fe7a2f6dfc2ab3848b7c8912c1b2ac98, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 865287705064352821}
   m_SourcePrefab: {fileID: 100100000, guid: fe7a2f6dfc2ab3848b7c8912c1b2ac98, type: 3}
 --- !u!1 &1909532447299821182 stripped
 GameObject:
@@ -90,3 +93,18 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 0.003, z: 0.3704}
   m_Center: {x: 0, y: 0.0015, z: 0}
+--- !u!114 &865287705064352821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909532447299821182}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8691135d53255f84eabdc107b0e83585, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Prethesis.Module3.PlacementSurface
+  surfaceName: Deskmat Surface
+  allowPlacement: 1
+  isOverlaySurface: 1

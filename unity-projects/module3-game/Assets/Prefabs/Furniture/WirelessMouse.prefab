@@ -67,6 +67,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6c9024cde637e7745a0ee7d04f2d2bc8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1685102296146198401}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6c9024cde637e7745a0ee7d04f2d2bc8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4572651426677820459}
   m_SourcePrefab: {fileID: 100100000, guid: 6c9024cde637e7745a0ee7d04f2d2bc8, type: 3}
 --- !u!1 &8704670885291312639 stripped
 GameObject:
@@ -94,3 +97,16 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.0631, y: 0.034, z: 0.116}
   m_Center: {x: 0, y: 0.017, z: 0}
+--- !u!114 &4572651426677820459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8704670885291312639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64f076e60263542488adc346e6a4af80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Prethesis.Module3.InteractableObject
+  displayName: Wireless Mouse
