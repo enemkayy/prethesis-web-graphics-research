@@ -24,6 +24,8 @@
 # Unity Web generated Burst build artifacts
 /unity-projects/module2-viewer/Data/Plugins/lib_burst_generated.cpp
 /unity-projects/module2-viewer/Data/Plugins/lib_burst_generated.wasm
+/unity-projects/module3-game/Data/Plugins/lib_burst_generated.cpp
+/unity-projects/module3-game/Data/Plugins/lib_burst_generated.wasm
 
 # ==========================================
 # OS metadata
