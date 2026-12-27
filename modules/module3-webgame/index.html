@@ -1,150 +1,702 @@
-<!DOCTYPE html>
-<html lang="en-us">
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | module3-game</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Module 03: Web Games — Unity WebGL Room</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico" />
+    <link rel="stylesheet" href="../../css/fonts.css" />
+    <link rel="stylesheet" href="TemplateData/style.css" />
   </head>
   <body>
-    <div id="unity-container" class="unity-desktop">
-      <div id="unity-fullscreen-container">
-        <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
-        <div id="unity-loading-container">
-          <div id="unity-loading-bar">
-            <div id="unity-logo"></div>
-            <div id="unity-progress-bar-empty">
-              <div id="unity-progress-bar-full"></div>
+    <main class="viewer-shell" aria-label="Module 03 Unity Web Game">
+      <!-- Compact Instrument Toolbar (avoids duplicating the portal's module H1) -->
+      <header class="viewer-toolbar">
+        <div class="toolbar-left">
+          <span
+            class="status-pill"
+            id="viewer-status-pill"
+            data-state="loading"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="viewer-status-text">Loading Unity WebGL…</span>
+          </span>
+
+          <!--
+            Read-only passive indicator reflecting document.pointerLockElement.
+            This shell never calls requestPointerLock() directly so it cannot
+            conflict with Unity's MouseLook.cs click-to-lock state machine.
+          -->
+          <span
+            class="lock-pill"
+            id="pointer-lock-pill"
+            data-locked="false"
+            role="status"
+            aria-live="polite"
+            hidden
+          >
+            <span class="lock-dot" aria-hidden="true"></span>
+            <span id="pointer-lock-text">Mouse: Unlocked</span>
+          </span>
+
+          <span class="interaction-hint">
+            Click viewport: Lock · WASD: Move · E: Select / Place · R: Rotate · Q: Cancel · Esc: Unlock
+          </span>
+        </div>
+
+        <div class="toolbar-actions">
+          <button
+            type="button"
+            class="viewer-btn"
+            id="unity-fullscreen-button"
+            disabled
+            aria-label="Enter fullscreen mode"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <polyline
+                points="2,6 2,2 6,2"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <polyline
+                points="10,2 14,2 14,6"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <polyline
+                points="14,10 14,14 10,14"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <polyline
+                points="6,14 2,14 2,10"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>Fullscreen</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Responsive Unity WebGL Stage -->
+      <div id="unity-container">
+        <div id="unity-fullscreen-container">
+          <!--
+            Unity's default matchWebGLToCanvasSize (true) synchronizes the WebGL 2.0
+            drawing buffer with this canvas's CSS layout size and window.devicePixelRatio.
+            Keeping the drawing buffer matched to CSS aspect ratio preserves exact
+            center-screen crosshair alignment with Physics.Raycast() across resizes.
+            tabindex="0" allows keyboard focus inside the embedded iframe cleanly.
+          -->
+          <canvas
+            id="unity-canvas"
+            tabindex="0"
+            aria-label="Interactive 3D study room WebGL game canvas"
+          ></canvas>
+
+          <!-- Unity Initialization Progress Overlay (hidden only after createUnityInstance resolves) -->
+          <div
+            class="viewer-overlay"
+            id="unity-loading-container"
+            role="status"
+            aria-live="polite"
+          >
+            <div class="overlay-card">
+              <div class="overlay-title" id="unity-loading-title">
+                Initializing Unity WebGL Runtime…
+              </div>
+              <p class="overlay-description">
+                Downloading and decompressing WebAssembly runtime and 3D room
+                scene assets.
+              </p>
+              <div
+                class="progress-track"
+                role="progressbar"
+                id="unity-progress-track"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div class="progress-fill" id="unity-progress-bar-full"></div>
+              </div>
+              <div class="progress-meta">
+                <span id="unity-loading-stage">Loading loader script…</span>
+                <span id="unity-progress-percent">0%</span>
+              </div>
             </div>
           </div>
+
+          <!-- Runtime Error Overlay with Retry Action -->
+          <div
+            class="viewer-overlay"
+            id="unity-error-container"
+            role="alert"
+            hidden
+          >
+            <div class="overlay-card overlay-card--error">
+              <div class="overlay-title">Unity WebGL Initialization Failed</div>
+              <p class="overlay-description" id="unity-error-message">
+                The Unity WebGL runtime could not be initialized. Ensure the
+                site is served over HTTP/HTTPS in a WebGL 2.0-capable browser.
+              </p>
+              <div class="overlay-actions">
+                <button
+                  type="button"
+                  class="viewer-btn"
+                  id="unity-retry-button"
+                >
+                  Retry Initialization
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preserved Unity Warning / Diagnostic Banner -->
+          <div id="unity-warning" aria-live="polite"></div>
         </div>
       </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">module3-game</div>
-      </div>
-    </div>
+
+      <!-- Voluntary CC0 1.0 Asset Credit & Desktop Input Compatibility Disclosure -->
+      <footer
+        class="viewer-footer"
+        aria-label="Asset credit and input compatibility notes"
+      >
+        <div>
+          <strong>3D Asset Credit (CC0 1.0):</strong>
+          Workspace furniture models adapted from
+          <a
+            href="https://mreliptik.itch.io/office-low-poly-pack"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Office low poly pack
+          </a>
+          by <strong>Victor MEUNIER (MrEliptik)</strong>, dedicated under
+          <a
+            href="https://creativecommons.org/publicdomain/zero/1.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            CC0 1.0 Universal
+          </a>
+          (10 selected props converted to FBX with native texture-free URP/Lit
+          materials; single-room enclosure and raycast interaction authored for
+          this prototype).
+        </div>
+        <div class="footer-note">
+          Desktop keyboard (WASD, E, R, Q, Esc) and mouse Pointer Lock are
+          required for full interaction; click inside the 3D viewport to focus
+          and lock the cursor. Touch and mobile controls are not implemented in
+          this prototype.
+        </div>
+      </footer>
+    </main>
+
     <script>
-      let canvas = document.querySelector("#unity-canvas");
-      let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+      (function () {
+        "use strict";
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
-      }
+        // -------------------------------------------------------------------
+        // DOM References
+        // -------------------------------------------------------------------
+        const canvas = document.querySelector("#unity-canvas");
+        const loadingContainer = document.querySelector(
+          "#unity-loading-container"
+        );
+        const loadingStage = document.querySelector("#unity-loading-stage");
+        const progressTrack = document.querySelector("#unity-progress-track");
+        const progressBarFull = document.querySelector(
+          "#unity-progress-bar-full"
+        );
+        const progressPercent = document.querySelector(
+          "#unity-progress-percent"
+        );
+        const errorContainer = document.querySelector("#unity-error-container");
+        const errorMessageEl = document.querySelector("#unity-error-message");
+        const retryButton = document.querySelector("#unity-retry-button");
+        const fullscreenButton = document.querySelector(
+          "#unity-fullscreen-button"
+        );
+        const statusPill = document.querySelector("#viewer-status-pill");
+        const statusText = document.querySelector("#viewer-status-text");
+        const pointerLockPill = document.querySelector("#pointer-lock-pill");
+        const pointerLockText = document.querySelector("#pointer-lock-text");
+        const warningBanner = document.querySelector("#unity-warning");
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/module3-webgame.loader.js";
-      var config = {
-        arguments: [],
-        dataUrl: buildUrl + "/module3-webgame.data.unityweb",
-        frameworkUrl: buildUrl + "/module3-webgame.framework.js.unityweb",
-        codeUrl: buildUrl + "/module3-webgame.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
+        // -------------------------------------------------------------------
+        // Unity Web Build Configuration (Exact Task 5.7 Relative Paths)
+        // Preserves all four compiled Build/ files byte-for-byte from c2e1e96.
+        // -------------------------------------------------------------------
+        const buildUrl = "Build";
+        const loaderUrl = buildUrl + "/module3-webgame.loader.js";
 
-        // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
-        // you can pass fullscreenElementID: "my-unity-fullscreen-container-id", in this configuration field to
-        // explicitly point to the element tree root that is displayed in fullscreen mode.
-        fullscreenElementID: "unity-fullscreen-container",
+        const config = {
+          arguments: [],
+          dataUrl: buildUrl + "/module3-webgame.data.unityweb",
+          frameworkUrl: buildUrl + "/module3-webgame.framework.js.unityweb",
+          codeUrl: buildUrl + "/module3-webgame.wasm.unityweb",
+          streamingAssetsUrl: "StreamingAssets",
+          fullscreenElementID: "unity-fullscreen-container",
+          companyName: "DefaultCompany",
+          productName: "module3-game",
+          productVersion: "0.1.0",
+          showBanner: unityShowBanner,
+          // Keep Unity's default matchWebGLToCanvasSize (true) and native
+          // browser devicePixelRatio so the WebGL 2.0 backing buffer matches
+          // the responsive canvas without CSS aspect-ratio distortion.
+        };
 
-        companyName: "DefaultCompany",
-        productName: "module3-game",
-        productVersion: "0.1.0",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
-      };
+        // Lifecycle guard flags prevent concurrent script loads, duplicate
+        // Unity instances, auto-reinitialization after failure, or stale
+        // async callbacks during teardown/retry.
+        let activeUnityInstance = null;
+        let isLoadingScript = false;
+        let isInitializing = false;
+        let isDisposing = false;
+        let isRetrying = false;
+        let hasInitFailed = false;
+        let lastFatalErrorMessage = "";
 
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
-
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-
-      } else {
-        // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
-        fullscreenContainer.style.width = "960px";
-        fullscreenContainer.style.height = "600px";
-      }
-
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        const loadingContainer = document.querySelector("#unity-loading-container");
-        const progressBarFull = document.querySelector("#unity-progress-bar-full");
-
-        createUnityInstance(canvas, config, (progress) => {
-          if (progress < 1) {
-            loadingContainer.style.display = "block";
-            progressBarFull.style.width = 100 * progress + "%";
-          } else {
-            loadingContainer.style.display = "none";
+        /**
+         * Updates the primary runtime status pill in the player toolbar.
+         * Keeps data-state ("loading" | "ready" | "error") aligned with Module 2.
+         * @param {"loading"|"ready"|"error"} state
+         * @param {string} label
+         */
+        function setStatus(state, label) {
+          if (statusPill) {
+            statusPill.setAttribute("data-state", state);
           }
-        }).then((unityInstance) => {
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
+          if (statusText) {
+            statusText.textContent = label;
+          }
+        }
 
-              }).catch((message) => {
-                alert(message);
-              });
-            };
+        /**
+         * Passively synchronizes the Pointer Lock indicator pill with the
+         * browser's current document.pointerLockElement state.
+         * Never requests or alters cursor lock itself so Unity's MouseLook.cs
+         * remains the single source of truth for Pointer Lock requests.
+         */
+        function syncPointerLockIndicator() {
+          if (!pointerLockPill || !pointerLockText) {
+            return;
+          }
 
-      document.body.appendChild(script);
+          if (!activeUnityInstance || isDisposing) {
+            pointerLockPill.hidden = true;
+            pointerLockPill.setAttribute("data-locked", "false");
+            pointerLockText.textContent = "Mouse: Unlocked";
+            return;
+          }
 
+          const lockedElement =
+            document.pointerLockElement || document.mozPointerLockElement;
+          const isLocked = lockedElement === canvas;
+
+          pointerLockPill.hidden = false;
+          pointerLockPill.setAttribute(
+            "data-locked",
+            isLocked ? "true" : "false"
+          );
+          pointerLockText.textContent = isLocked
+            ? "Mouse: Locked"
+            : "Mouse: Unlocked";
+        }
+
+        /**
+         * Defensively releases HTML5 Pointer Lock if still held during
+         * non-persisted document teardown.
+         */
+        function releasePointerLockSafely() {
+          const lockedElement =
+            document.pointerLockElement || document.mozPointerLockElement;
+          if (!lockedElement) {
+            return;
+          }
+          const exitFn =
+            document.exitPointerLock || document.mozExitPointerLock;
+          if (typeof exitFn === "function") {
+            try {
+              exitFn.call(document);
+            } catch (_err) {
+              // Ignore teardown-time exitPointerLock errors.
+            }
+          }
+        }
+
+        /**
+         * Reflects Unity-reported initialization progress (0.0 to 1.0) without
+         * fabricating synthetic percentages or hiding the overlay early.
+         * The overlay hides only when createUnityInstance() actually resolves.
+         * @param {number} progress
+         */
+        function updateProgress(progress) {
+          const clamped = Math.max(0, Math.min(1, Number(progress) || 0));
+          const pct = Math.round(clamped * 100);
+          if (progressBarFull) {
+            progressBarFull.style.width = pct + "%";
+          }
+          if (progressTrack) {
+            progressTrack.setAttribute("aria-valuenow", String(pct));
+          }
+          if (progressPercent) {
+            progressPercent.textContent = pct + "%";
+          }
+          if (loadingStage) {
+            loadingStage.textContent =
+              "Loading Unity WebGL runtime & room scene…";
+          }
+        }
+
+        /**
+         * Displays a structured error overlay with a Retry Initialization action
+         * and marks the current document as terminally failed so BFCache restores
+         * cannot auto-reinitialize Unity without an explicit document reload.
+         * @param {string} message
+         */
+        function showFatalError(message) {
+          hasInitFailed = true;
+          lastFatalErrorMessage = String(message || "");
+          setStatus("error", "Initialization Failed");
+          if (loadingContainer) {
+            loadingContainer.hidden = true;
+          }
+          if (errorMessageEl) {
+            errorMessageEl.textContent = lastFatalErrorMessage;
+          }
+          if (errorContainer) {
+            errorContainer.hidden = false;
+          }
+          if (retryButton) {
+            retryButton.disabled = false;
+          }
+          if (fullscreenButton) {
+            fullscreenButton.disabled = true;
+          }
+          syncPointerLockIndicator();
+        }
+
+        /**
+         * Renders Unity runtime warning/error messages using safe textContent
+         * without suppressing messages from the browser DevTools Console.
+         * @param {string} msg
+         * @param {string} type
+         */
+        function unityShowBanner(msg, type) {
+          if (!warningBanner) {
+            return;
+          }
+          const item = document.createElement("div");
+          item.className = "unity-banner-item";
+          item.textContent = String(msg);
+
+          if (type === "error") {
+            item.classList.add("unity-banner-item--error");
+          } else if (type === "warning") {
+            item.classList.add("unity-banner-item--warning");
+            window.setTimeout(() => {
+              item.remove();
+              warningBanner.style.display = warningBanner.children.length
+                ? "flex"
+                : "none";
+            }, 6000);
+          }
+
+          warningBanner.appendChild(item);
+          warningBanner.style.display = "flex";
+        }
+
+        /**
+         * Synchronizes fullscreen button availability with Fullscreen API
+         * capability and current Unity runtime readiness.
+         */
+        function syncFullscreenButton() {
+          if (!fullscreenButton) {
+            return;
+          }
+          const canFullscreen = Boolean(
+            document.fullscreenEnabled || document.webkitFullscreenEnabled
+          );
+          fullscreenButton.disabled = !(
+            activeUnityInstance &&
+            canFullscreen &&
+            !isDisposing
+          );
+          if (!canFullscreen) {
+            fullscreenButton.title =
+              "Fullscreen is not supported in this browser context.";
+          } else {
+            fullscreenButton.removeAttribute("title");
+          }
+        }
+
+        /**
+         * Instantiates the Unity WebGL runtime once the loader script is ready.
+         * Guards against concurrent/duplicate initialization, synchronous throws,
+         * Promise rejections, and late resolution after non-persisted teardown.
+         */
+        function startUnityRuntime() {
+          if (
+            hasInitFailed ||
+            isInitializing ||
+            activeUnityInstance ||
+            isDisposing ||
+            isRetrying
+          ) {
+            return;
+          }
+          if (typeof window.createUnityInstance !== "function") {
+            showFatalError(
+              "Unity loader script loaded, but createUnityInstance is unavailable."
+            );
+            return;
+          }
+
+          isInitializing = true;
+          setStatus("loading", "Initializing Unity…");
+          if (errorContainer) {
+            errorContainer.hidden = true;
+          }
+          if (loadingContainer) {
+            loadingContainer.hidden = false;
+          }
+
+          let initPromise;
+          try {
+            initPromise = window.createUnityInstance(
+              canvas,
+              config,
+              updateProgress
+            );
+          } catch (syncErr) {
+            isInitializing = false;
+            const detail =
+              syncErr && syncErr.message
+                ? syncErr.message
+                : String(syncErr || "Unknown synchronous error");
+            showFatalError("Unity WebGL could not start: " + detail);
+            return;
+          }
+
+          Promise.resolve(initPromise)
+            .then((unityInstance) => {
+              isInitializing = false;
+              if (isDisposing || isRetrying) {
+                // Best-effort cleanup if the document began tearing down or
+                // reloading while createUnityInstance() was still in flight.
+                if (
+                  unityInstance &&
+                  typeof unityInstance.Quit === "function"
+                ) {
+                  unityInstance.Quit().catch(() => {});
+                }
+                return;
+              }
+
+              activeUnityInstance = unityInstance;
+              if (loadingContainer) {
+                loadingContainer.hidden = true;
+              }
+              setStatus("ready", "WebGL 2.0 Ready");
+              syncFullscreenButton();
+              syncPointerLockIndicator();
+            })
+            .catch((err) => {
+              isInitializing = false;
+              if (isDisposing || isRetrying) {
+                return;
+              }
+              const detail =
+                err && err.message
+                  ? err.message
+                  : String(err || "Unknown error");
+              showFatalError("Unity WebGL could not start: " + detail);
+            });
+        }
+
+        /**
+         * Injects Build/module3-webgame.loader.js once with guards against
+         * duplicate script tags and clean script.onerror recovery UI.
+         */
+        function loadUnityScript() {
+          if (
+            hasInitFailed ||
+            isLoadingScript ||
+            isInitializing ||
+            activeUnityInstance ||
+            isDisposing ||
+            isRetrying
+          ) {
+            return;
+          }
+          if (typeof window.createUnityInstance === "function") {
+            startUnityRuntime();
+            return;
+          }
+
+          isLoadingScript = true;
+          const script = document.createElement("script");
+          script.src = loaderUrl;
+          script.onload = () => {
+            isLoadingScript = false;
+            startUnityRuntime();
+          };
+          script.onerror = () => {
+            isLoadingScript = false;
+            script.remove();
+            if (isDisposing || isRetrying) {
+              return;
+            }
+            showFatalError(
+              "Failed to load Unity loader script (" +
+                loaderUrl +
+                "). Verify that the repository is served over HTTP and that Build/ files exist."
+            );
+          };
+          document.body.appendChild(script);
+        }
+
+        // Clicking inside the 3D canvas explicitly focuses it within this iframe
+        // without calling preventDefault(), preserving browser user-gesture flow
+        // for Unity's Pointer Lock request while avoiding outer page scroll jumps.
+        if (canvas) {
+          canvas.addEventListener("pointerdown", () => {
+            if (typeof canvas.focus === "function") {
+              canvas.focus({ preventScroll: true });
+            }
+          });
+        }
+
+        // Passively observe browser Pointer Lock state transitions and errors.
+        document.addEventListener(
+          "pointerlockchange",
+          syncPointerLockIndicator
+        );
+        document.addEventListener(
+          "mozpointerlockchange",
+          syncPointerLockIndicator
+        );
+        document.addEventListener("pointerlockerror", () => {
+          syncPointerLockIndicator();
+          unityShowBanner(
+            "Browser denied or interrupted Pointer Lock. Click inside the 3D viewport to try again.",
+            "warning"
+          );
+        });
+
+        // Wire fullscreen button (uses Unity's fullscreenElementID container).
+        if (fullscreenButton) {
+          fullscreenButton.addEventListener("click", () => {
+            if (activeUnityInstance && !isDisposing) {
+              activeUnityInstance.SetFullscreen(1);
+            }
+          });
+        }
+
+        // Wire Retry button with single-use guard to perform a clean document
+        // reload so concurrent or duplicate Unity instances cannot be created.
+        if (retryButton) {
+          retryButton.addEventListener("click", () => {
+            if (isRetrying) {
+              return;
+            }
+            isRetrying = true;
+            retryButton.disabled = true;
+            window.location.reload();
+          });
+        }
+
+        // BFCache-aware runtime teardown (best-effort cleanup only):
+        // - When event.persisted is true, the browser preserves this document
+        //   in Back/Forward Cache, so we retain activeUnityInstance for restore.
+        // - For ordinary teardown (event.persisted === false), we defensively
+        //   release Pointer Lock and invoke best-effort Quit(). Browsers do NOT
+        //   guarantee completion of async Quit() promises or immediate WASM/GPU
+        //   memory reclamation during document unload.
+        window.addEventListener("pagehide", (event) => {
+          if (event && event.persisted) {
+            return;
+          }
+          isDisposing = true;
+          releasePointerLockSafely();
+          if (activeUnityInstance) {
+            const instanceToQuit = activeUnityInstance;
+            activeUnityInstance = null;
+            syncFullscreenButton();
+            syncPointerLockIndicator();
+            try {
+              instanceToQuit.Quit().catch(() => {});
+            } catch (_err) {
+              // Ignore synchronous teardown errors during document unload.
+            }
+          }
+        });
+
+        // Synchronize shell UI if the browser restores this document from BFCache.
+        // If initialization already failed in this document, preserve the error
+        // overlay and explicit reload-based Retry button instead of attempting to
+        // instantiate Unity again inside the same failed document.
+        window.addEventListener("pageshow", (event) => {
+          if (!event || !event.persisted) {
+            return;
+          }
+          isDisposing = false;
+          isRetrying = false;
+          if (hasInitFailed) {
+            if (loadingContainer) {
+              loadingContainer.hidden = true;
+            }
+            if (errorContainer) {
+              errorContainer.hidden = false;
+            }
+            if (errorMessageEl && lastFatalErrorMessage) {
+              errorMessageEl.textContent = lastFatalErrorMessage;
+            }
+            if (retryButton) {
+              retryButton.disabled = false;
+            }
+            setStatus("error", "Initialization Failed");
+            syncFullscreenButton();
+            syncPointerLockIndicator();
+            return;
+          }
+          if (activeUnityInstance) {
+            if (loadingContainer) {
+              loadingContainer.hidden = true;
+            }
+            if (errorContainer) {
+              errorContainer.hidden = true;
+            }
+            setStatus("ready", "WebGL 2.0 Ready");
+            syncFullscreenButton();
+            syncPointerLockIndicator();
+          } else if (!isInitializing && !isLoadingScript) {
+            loadUnityScript();
+          }
+        });
+
+        loadUnityScript();
+      })();
     </script>
   </body>
 </html>

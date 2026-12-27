@@ -102,6 +102,12 @@ jobs:
             "modules/module2-graphical-application/Build/experiment-render-scale-1-msaa-2x.framework.js.unityweb"
             "modules/module2-graphical-application/Build/experiment-render-scale-1-msaa-2x.wasm.unityweb"
             "modules/module3-webgame/index.html"
+            "modules/module3-webgame/TemplateData/style.css"
+            "modules/module3-webgame/TemplateData/favicon.ico"
+            "modules/module3-webgame/Build/module3-webgame.loader.js"
+            "modules/module3-webgame/Build/module3-webgame.data.unityweb"
+            "modules/module3-webgame/Build/module3-webgame.framework.js.unityweb"
+            "modules/module3-webgame/Build/module3-webgame.wasm.unityweb"
             "modules/module4-webar/index.html"
           )
 

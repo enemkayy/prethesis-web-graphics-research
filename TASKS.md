@@ -67,7 +67,7 @@
 - [x] Configure BoxCollider boundaries.
 - [x] Implement object interaction using Physics.Raycast().
 - [x] Export the project as a Unity Web build.
-- [ ] Integrate the build into the Web Portal.
+- [x] Integrate the build into the Web Portal.
 - [ ] Test gameplay and browser compatibility.
 
 ## Phase 6 – Module 4: AR/VR
