@@ -68,7 +68,7 @@
 - [x] Implement object interaction using Physics.Raycast().
 - [x] Export the project as a Unity Web build.
 - [x] Integrate the build into the Web Portal.
-- [ ] Test gameplay and browser compatibility.
+- [x] Test gameplay and browser compatibility.
 
 ## Phase 6 – Module 4: AR/VR
 
