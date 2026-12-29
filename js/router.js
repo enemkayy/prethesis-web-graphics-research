@@ -49,8 +49,8 @@
       badge: "03",
       title: "Web Games",
       summary:
-        "Explore an interactive single-room 3D environment with character movement, camera controls, and object interaction.",
-      tags: ["Unity", "C#", "Unity Web build"],
+        "Explore an interactive single-room 3D workspace with first-person WASD movement, mouse-look controls, and raycast object placement.",
+      tags: ["Unity", "C#", "WebGL 2.0", "WebAssembly"],
       iframeSrc: "./modules/module3-webgame/index.html",
     },
     "/module4": {

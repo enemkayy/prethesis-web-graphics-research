@@ -60,15 +60,15 @@
 
 ## Phase 5 – Module 3: Web Games
 
-- [ ] Set up the Unity project.
-- [ ] Create a single-room interactive environment.
-- [ ] Implement WASD character movement.
-- [ ] Implement mouse-look camera controls.
-- [ ] Configure BoxCollider boundaries.
-- [ ] Implement object interaction using Physics.Raycast().
-- [ ] Export the project as a Unity Web build.
-- [ ] Integrate the build into the Web Portal.
-- [ ] Test gameplay and browser compatibility.
+- [x] Set up the Unity project.
+- [x] Create a single-room interactive environment.
+- [x] Implement WASD character movement.
+- [x] Implement mouse-look camera controls.
+- [x] Configure BoxCollider boundaries.
+- [x] Implement object interaction using Physics.Raycast().
+- [x] Export the project as a Unity Web build.
+- [x] Integrate the build into the Web Portal.
+- [x] Test gameplay and browser compatibility.
 
 ## Phase 6 – Module 4: AR/VR
 
